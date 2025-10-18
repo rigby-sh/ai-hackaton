@@ -1,9 +1,6 @@
 import { MedusaContainer } from "@medusajs/framework/types";
 import { WebSocketServer, WebSocket } from "ws";
 import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
-import * as fs from "fs";
-import * as path from "path";
-import * as os from "os";
 
 const elevenlabs = new ElevenLabsClient({
     apiKey: process.env.ELEVENLABS_API_KEY, // Very secure
@@ -53,8 +50,6 @@ async function streamAudioToWebSocket(
 }
 
 async function transcribeAudio(audioData: number[], logger?: any) {
-    let tempFilePath: string | null = null;
-
     try {
         const audioBuffer = Buffer.from(audioData);
 
@@ -64,17 +59,10 @@ async function transcribeAudio(audioData: number[], logger?: any) {
             );
         }
 
-        // Save audio to temporary file
-        const tempDir = os.tmpdir();
-        tempFilePath = path.join(tempDir, `audio_${Date.now()}.webm`);
-
-        await fs.promises.writeFile(tempFilePath, audioBuffer);
-
-        // Read the file and create a proper File object
-        const fileBuffer = await fs.promises.readFile(tempFilePath);
+        // Create File object directly from buffer (no disk I/O needed)
         const file = new File(
-            [new Uint8Array(fileBuffer)],
-            path.basename(tempFilePath),
+            [new Uint8Array(audioBuffer)],
+            `audio_${Date.now()}.webm`,
             {
                 type: "audio/webm",
             }
@@ -83,8 +71,7 @@ async function transcribeAudio(audioData: number[], logger?: any) {
         const transcription = await elevenlabs.speechToText.convert({
             file: file,
             modelId: "scribe_v1",
-            tagAudioEvents: true, // Tag audio events like laughter, applause, etc.
-            diarize: true, // Whether to annotate who is speaking
+            languageCode: "eng",
         });
 
         return transcription["text"];
@@ -95,24 +82,6 @@ async function transcribeAudio(audioData: number[], logger?: any) {
             );
         }
         return null;
-    } finally {
-        // Clean up temp file
-        if (tempFilePath) {
-            try {
-                await fs.promises.unlink(tempFilePath);
-                if (logger) {
-                    logger.info(
-                        `[WEBSOCKET] Cleaned up temp file: ${tempFilePath}`
-                    );
-                }
-            } catch (err) {
-                if (logger) {
-                    logger.warn(
-                        `[WEBSOCKET] Failed to delete temp file: ${err.message}`
-                    );
-                }
-            }
-        }
     }
 }
 
@@ -124,7 +93,10 @@ async function handleWebSocketMessage(data, ws: WebSocket, logger: any) {
         logger.info(
             `[WEBSOCKET JOB] Received audio chunk with ${data.data.length} bytes`
         );
+
+        console.time("transcribe audio");
         const transcription = await transcribeAudio(data.data, logger);
+        console.timeEnd("transcribe audio");
 
         if (transcription) {
             logger.info(`[WEBSOCKET JOB] Transcription: ${transcription}`);
