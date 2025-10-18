@@ -1,29 +1,29 @@
-import { Cart } from './cart';
-import { CustomizationRequest, VoiceStatus } from './voice';
+import { Cart } from "./cart"
+import { CustomizationRequest, VoiceStatus } from "./voice"
 
 // Messages from Frontend → Backend
 export type ClientMessage =
   | AudioChunkMessage
   | TextCommandMessage
-  | ModifierSelectedMessage;
+  | ModifierSelectedMessage
 
 export interface AudioChunkMessage {
-  type: 'audio_chunk';
-  data: ArrayBuffer | Blob;
-  sessionId: string;
+  type: "audio_chunk"
+  data: ArrayBuffer | Blob | number[]
+  sessionId: string
 }
 
 export interface TextCommandMessage {
-  type: 'text_command';
-  text: string;
-  sessionId: string;
+  type: "text_command"
+  text: string
+  sessionId: string
 }
 
 export interface ModifierSelectedMessage {
-  type: 'modifier_selected';
-  modifierId: string;
-  variantId: string;
-  sessionId: string;
+  type: "modifier_selected"
+  modifierId: string
+  variantId: string
+  sessionId: string
 }
 
 // Messages from Backend → Frontend
@@ -34,49 +34,49 @@ export type ServerMessage =
   | CustomizationRequestMessage
   | ProductHighlightMessage
   | SessionStatusMessage
-  | ErrorMessage;
+  | ErrorMessage
 
 export interface AudioResponseMessage {
-  type: 'audio_response';
-  audio: string; // base64 encoded audio
-  sessionId: string;
+  type: "audio_response"
+  audio: string // base64 encoded audio
+  sessionId: string
 }
 
 export interface TranscriptMessage {
-  type: 'transcript';
-  userText: string;
-  assistantText: string;
-  timestamp: number;
-  sessionId: string;
+  type: "transcript"
+  userText: string
+  assistantText: string
+  timestamp: number
+  sessionId: string
 }
 
 export interface CartUpdateMessage {
-  type: 'cart_update';
-  cart: Cart;
-  sessionId: string;
+  type: "cart_update"
+  cart: Cart
+  sessionId: string
 }
 
 export interface CustomizationRequestMessage {
-  type: 'customization_request';
-  data: CustomizationRequest;
-  sessionId: string;
+  type: "customization_request"
+  data: CustomizationRequest
+  sessionId: string
 }
 
 export interface ProductHighlightMessage {
-  type: 'product_highlight';
-  productId: string;
-  sessionId: string;
+  type: "product_highlight"
+  productId: string
+  sessionId: string
 }
 
 export interface SessionStatusMessage {
-  type: 'session_status';
-  status: VoiceStatus;
-  sessionId: string;
+  type: "session_status"
+  status: VoiceStatus
+  sessionId: string
 }
 
 export interface ErrorMessage {
-  type: 'error';
-  message: string;
-  code?: string;
-  sessionId: string;
+  type: "error"
+  message: string
+  code?: string
+  sessionId: string
 }
