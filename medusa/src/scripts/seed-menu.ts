@@ -1,0 +1,510 @@
+import { ExecArgs } from "@medusajs/framework/types";
+import { createProductsWorkflow } from "@medusajs/medusa/core-flows";
+
+export default async function seedDemoData({ container }: ExecArgs) {
+  await createProductsWorkflow(container).run({
+    input: {
+      products: [
+        {
+          title: "Classic Burger",
+          options: [{ title: "Size", values: ["Single", "Double", "Triple"] }],
+          thumbnail:
+            "https://images.unsplash.com/photo-1654878910519-b6117fbd5a41?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2284",
+          metadata: {
+            is_modifier_group: false,
+          },
+          variants: [
+            {
+              title: "Single",
+              options: { Size: "Single" },
+              prices: [{ amount: 15, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: [
+                  "mg_remove_ingredient",
+                  "mg_burger_addons",
+                  "mg_sauces",
+                  "mg_meal_upgrade",
+                ],
+              },
+            },
+            {
+              title: "Double",
+              options: { Size: "Double" },
+              prices: [{ amount: 19, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: [
+                  "mg_remove_ingredient",
+                  "mg_burger_addons",
+                  "mg_sauces",
+                  "mg_meal_upgrade",
+                ],
+              },
+            },
+            {
+              title: "Triple",
+              options: { Size: "Triple" },
+              prices: [{ amount: 22, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: [
+                  "mg_remove_ingredient",
+                  "mg_burger_addons",
+                  "mg_sauces",
+                  "mg_meal_upgrade",
+                ],
+              },
+            },
+          ],
+        },
+        {
+          title: "Cheese Burger",
+          options: [{ title: "Size", values: ["Single", "Double", "Triple"] }],
+          thumbnail:
+            "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1899",
+          metadata: {
+            is_modifier_group: false,
+          },
+          variants: [
+            {
+              title: "Single",
+              prices: [{ amount: 16, currency_code: "usd" }],
+              options: { Size: "Single" },
+              metadata: {
+                modifier_groups: [
+                  "mg_remove_ingredient",
+                  "mg_burger_addons",
+                  "mg_sauces",
+                  "mg_meal_upgrade",
+                ],
+              },
+            },
+            {
+              title: "Double",
+              prices: [{ amount: 20, currency_code: "usd" }],
+              options: { Size: "Double" },
+              metadata: {
+                modifier_groups: [
+                  "mg_remove_ingredient",
+                  "mg_burger_addons",
+                  "mg_sauces",
+                  "mg_meal_upgrade",
+                ],
+              },
+            },
+            {
+              title: "Triple",
+              prices: [{ amount: 23, currency_code: "usd" }],
+              options: { Size: "Triple" },
+              metadata: {
+                modifier_groups: [
+                  "mg_remove_ingredient",
+                  "mg_burger_addons",
+                  "mg_sauces",
+                  "mg_meal_upgrade",
+                ],
+              },
+            },
+          ],
+        },
+        {
+          title: "Veggie Burger",
+          options: [{ title: "Size", values: ["Single", "Double", "Triple"] }],
+          metadata: {
+            is_modifier_group: false,
+          },
+          thumbnail:
+            "https://images.unsplash.com/photo-1585238341267-1cfec2046a55?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1748",
+          variants: [
+            {
+              title: "Single",
+              prices: [{ amount: 16, currency_code: "usd" }],
+              options: { Size: "Single" },
+              metadata: {
+                modifier_groups: [
+                  "mg_remove_ingredient",
+                  "mg_burger_addons",
+                  "mg_sauces",
+                  "mg_meal_upgrade",
+                ],
+              },
+            },
+            {
+              title: "Double",
+              prices: [{ amount: 20, currency_code: "usd" }],
+              options: { Size: "Double" },
+              metadata: {
+                modifier_groups: [
+                  "mg_remove_ingredient",
+                  "mg_burger_addons",
+                  "mg_sauces",
+                  "mg_meal_upgrade",
+                ],
+              },
+            },
+            {
+              title: "Triple",
+              prices: [{ amount: 23, currency_code: "usd" }],
+              options: { Size: "Triple" },
+              metadata: {
+                modifier_groups: [
+                  "mg_remove_ingredient",
+                  "mg_burger_addons",
+                  "mg_sauces",
+                  "mg_meal_upgrade",
+                ],
+              },
+            },
+          ],
+        },
+        {
+          title: "Fries",
+          options: [{ title: "Size", values: ["Small", "Medium", "Large"] }],
+          metadata: {
+            is_modifier_group: false,
+          },
+          thumbnail:
+            "https://images.unsplash.com/photo-1518013431117-eb1465fa5752?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2340",
+          variants: [
+            {
+              title: "Small",
+              prices: [{ amount: 7, currency_code: "usd" }],
+              options: { Size: "Small" },
+              metadata: {
+                modifier_groups: ["mg_sauces"],
+              },
+            },
+            {
+              title: "Medium",
+              prices: [{ amount: 9, currency_code: "usd" }],
+              options: { Size: "Medium" },
+              metadata: {
+                modifier_groups: ["mg_sauces"],
+              },
+            },
+            {
+              title: "Large",
+              prices: [{ amount: 10.5, currency_code: "usd" }],
+              options: { Size: "Large" },
+              metadata: {
+                modifier_groups: ["mg_sauces"],
+              },
+            },
+          ],
+        },
+        {
+          title: "Drink",
+          options: [{ title: "Size", values: ["Small", "Medium", "Large"] }],
+          thumbnail:
+            "https://images.unsplash.com/photo-1563774329-13e1dcf020e5?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1335",
+          metadata: {
+            is_modifier_group: false,
+          },
+          variants: [
+            {
+              title: "Small",
+              prices: [{ amount: 6, currency_code: "usd" }],
+              options: { Size: "Small" },
+              metadata: {
+                modifier_groups: ["mg_ice_level"],
+              },
+            },
+            {
+              title: "Medium",
+              prices: [{ amount: 8, currency_code: "usd" }],
+              options: { Size: "Medium" },
+              metadata: {
+                modifier_groups: ["mg_ice_level"],
+              },
+            },
+            {
+              title: "Large",
+              prices: [{ amount: 9.5, currency_code: "usd" }],
+              options: { Size: "Large" },
+              metadata: {
+                modifier_groups: ["mg_ice_level"],
+              },
+            },
+          ],
+        },
+      ],
+    },
+  });
+
+  await createProductsWorkflow(container).run({
+    input: {
+      products: [
+        {
+          id: "mg_remove_ingredient",
+          title: "Remove Ingredient",
+          options: [{ title: "Option", values: ["default"] }],
+          metadata: {
+            is_modifier_group: true,
+          },
+          variants: [
+            {
+              title: "Remove Cucumber",
+              options: { Option: "default" },
+              prices: [{ amount: 0, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: ["mg_choose_replacement"],
+              },
+            },
+            {
+              title: "Remove Carrot",
+              options: { Option: "default" },
+              prices: [{ amount: 0, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: ["mg_choose_replacement"],
+              },
+            },
+            {
+              title: "Remove Cheese",
+              options: { Option: "default" },
+              prices: [{ amount: 0, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: ["mg_choose_replacement"],
+              },
+            },
+          ],
+        },
+        {
+          id: "mg_choose_replacement",
+          title: "Choose Replacement",
+          options: [{ title: "Option", values: ["default"] }],
+          metadata: {
+            is_modifier_group: true,
+          },
+          variants: [
+            {
+              title: "Cucumber",
+              options: { Option: "default" },
+              prices: [{ amount: 0, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: [],
+              },
+            },
+            {
+              title: "Carrot",
+              options: { Option: "default" },
+              prices: [{ amount: 0, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: [],
+              },
+            },
+            {
+              title: "Cheese",
+              options: { Option: "default" },
+              prices: [{ amount: 0, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: [],
+              },
+            },
+          ],
+        },
+        {
+          id: "mg_burger_addons",
+          title: "Add-ons",
+          options: [{ title: "Option", values: ["default"] }],
+          metadata: {
+            is_modifier_group: true,
+          },
+          variants: [
+            {
+              title: "Bacon",
+              options: { Option: "default" },
+              prices: [{ amount: 3, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: [],
+              },
+            },
+            {
+              title: "Extra Cheese",
+              options: { Option: "default" },
+              prices: [{ amount: 2, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: [],
+              },
+            },
+            {
+              title: "Jalapeños",
+              options: { Option: "default" },
+              prices: [{ amount: 1.5, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: [],
+              },
+            },
+            {
+              title: "Extra Patty",
+              options: { Option: "default" },
+              prices: [{ amount: 6, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: [],
+              },
+            },
+          ],
+        },
+        {
+          id: "mg_sauces",
+          title: "Sauces",
+          options: [{ title: "Option", values: ["default"] }],
+          metadata: {
+            is_modifier_group: true,
+          },
+          variants: [
+            {
+              title: "Ketchup",
+              options: { Option: "default" },
+              prices: [{ amount: 0, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: [],
+              },
+            },
+            {
+              title: "Mayo",
+              options: { Option: "default" },
+              prices: [{ amount: 0, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: [],
+              },
+            },
+            {
+              title: "BBQ",
+              options: { Option: "default" },
+              prices: [{ amount: 1, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: [],
+              },
+            },
+          ],
+        },
+        {
+          id: "mg_meal_upgrade",
+          title: "Make it a Meal",
+          options: [{ title: "Option", values: ["default"] }],
+          metadata: {
+            is_modifier_group: true,
+          },
+          variants: [
+            {
+              title: "Regular Meal",
+              options: { Option: "default" },
+              prices: [{ amount: 9, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: ["mg_fries_size", "mg_drink_size"],
+              },
+            },
+            {
+              title: "Large Meal",
+              options: { Option: "default" },
+              prices: [{ amount: 12, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: ["mg_fries_size", "mg_drink_size"],
+              },
+            },
+          ],
+        },
+        {
+          id: "mg_fries_size",
+          title: "Fries Size",
+          options: [{ title: "Option", values: ["default"] }],
+          metadata: {
+            is_modifier_group: true,
+          },
+          variants: [
+            {
+              title: "Small",
+              options: { Option: "default" },
+              prices: [{ amount: 0, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: [],
+              },
+            },
+            {
+              title: "Medium",
+              options: { Option: "default" },
+              prices: [{ amount: 2, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: [],
+              },
+            },
+            {
+              title: "Large",
+              options: { Option: "default" },
+              prices: [{ amount: 3.5, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: [],
+              },
+            },
+          ],
+        },
+        {
+          id: "mg_drink_size",
+          title: "Drink Size",
+          options: [{ title: "Option", values: ["default"] }],
+          metadata: {
+            is_modifier_group: true,
+          },
+          variants: [
+            {
+              title: "Small",
+              options: { Option: "default" },
+              prices: [{ amount: 0, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: ["mg_ice_level"],
+              },
+            },
+            {
+              title: "Medium",
+              options: { Option: "default" },
+              prices: [{ amount: 2, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: ["mg_ice_level"],
+              },
+            },
+            {
+              title: "Large",
+              options: { Option: "default" },
+              prices: [{ amount: 3.5, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: ["mg_ice_level"],
+              },
+            },
+          ],
+        },
+        {
+          id: "mg_ice_level",
+          title: "Ice Level",
+          options: [{ title: "Option", values: ["default"] }],
+          metadata: {
+            is_modifier_group: true,
+          },
+          variants: [
+            {
+              title: "No Ice",
+              options: { Option: "default" },
+              prices: [{ amount: 0, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: [],
+              },
+            },
+            {
+              title: "Less Ice",
+              options: { Option: "default" },
+              prices: [{ amount: 0, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: [],
+              },
+            },
+            {
+              title: "Normal",
+              options: { Option: "default" },
+              prices: [{ amount: 0, currency_code: "usd" }],
+              metadata: {
+                modifier_groups: [],
+              },
+            },
+          ],
+        },
+      ],
+    },
+  });
+}
