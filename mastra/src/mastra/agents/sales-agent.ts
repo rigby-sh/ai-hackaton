@@ -94,7 +94,7 @@ Before finalizing:
 
 Remember: Your goal is to increase average order value by 30-50% through smart, customer-friendly suggestions!
 `,
-  model: "anthropic/claude-3-5-sonnet-20241022",
+  model: "anthropic/claude-3-haiku-20240307",
   tools: {
     getCartTool,
     addToCartTool,

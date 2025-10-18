@@ -33,8 +33,8 @@ async function testSalesAgent() {
     ]);
 
     console.log("🤖 Agent:", response1.text);
-    console.log("\n--- Tools used ---");
-    console.log(JSON.stringify(response1.toolCalls, null, 2));
+    // console.log("\n--- Tools used ---");
+    // console.log(JSON.stringify(response1.toolCalls, null, 2));
     console.log("\n");
   } catch (error) {
     console.error("Error:", error);
@@ -61,8 +61,8 @@ async function testSalesAgent() {
     ]);
 
     console.log("🤖 Agent:", response2.text);
-    console.log("\n--- Tools used ---");
-    console.log(JSON.stringify(response2.toolCalls, null, 2));
+    // console.log("\n--- Tools used ---");
+    // console.log(JSON.stringify(response2.toolCalls, null, 2));
     console.log("\n");
   } catch (error) {
     console.error("Error:", error);
@@ -80,43 +80,6 @@ async function testSalesAgent() {
     ]);
 
     console.log("🤖 Agent:", response3.text);
-    console.log("\n");
-  } catch (error) {
-    console.error("Error:", error);
-  }
-}
-
-/**
- * Example: Streaming responses (useful for voice agents)
- */
-async function testStreamingResponse() {
-  console.log("🚀 Testing Streaming Response\n");
-
-  const agent = mastra.getAgent("salesAgent");
-  if (!agent) {
-    console.error("❌ Sales agent not found");
-    return;
-  }
-
-  const cartId = "cart_456";
-
-  console.log('📱 Customer: "I\'d like fries and a drink"\n');
-  console.log("🤖 Agent (streaming): ");
-
-  try {
-    const stream = await agent.stream([
-      {
-        role: "user",
-        content: `Cart ID: ${cartId}. Customer says: "I'd like fries and a drink"`,
-      },
-    ]);
-
-    for await (const chunk of stream) {
-      if (chunk.type === "text-delta") {
-        process.stdout.write(chunk.textDelta);
-      }
-    }
-
     console.log("\n");
   } catch (error) {
     console.error("Error:", error);
