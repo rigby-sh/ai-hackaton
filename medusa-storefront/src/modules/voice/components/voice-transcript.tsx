@@ -203,10 +203,10 @@ export function VoiceTranscript() {
       </div>
 
       {/* Right Section - Messages */}
-      <div className="flex-1 overflow-hidden flex flex-col">
+      <div className="flex-1 overflow-hidden flex flex-col min-h-0">
         <div
           ref={scrollRef}
-          className="flex-1 overflow-y-auto overflow-x-hidden p-6 space-y-4 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-slate-800"
+          className="flex-1 overflow-y-auto overflow-x-hidden p-6 space-y-3 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-slate-800"
         >
           {transcript.length === 0 ? (
             <motion.div
