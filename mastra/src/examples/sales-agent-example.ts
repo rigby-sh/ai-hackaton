@@ -43,8 +43,6 @@ async function testSalesAgent() {
     console.error("Error:", error);
   }
 
-  return;
-
   // Example 2: Customer accepts recommendation
   console.log('📱 Customer: "Yes, make it a large meal"\n');
 

@@ -300,6 +300,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           metadata: {
             is_modifier_group: true,
             is_required: false,
+            is_multiple: true, // Can select multiple ingredients to remove
           },
           variants: [
             {
@@ -340,6 +341,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           metadata: {
             is_modifier_group: true,
             is_required: true,
+            is_multiple: false, // Only one replacement can be selected (radio)
           },
           variants: [
             {
@@ -380,6 +382,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           metadata: {
             is_modifier_group: true,
             is_required: false,
+            is_multiple: true, // Can add multiple add-ons
           },
           variants: [
             {
@@ -429,6 +432,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           metadata: {
             is_modifier_group: true,
             is_required: false,
+            is_multiple: true, // Can select multiple sauces
           },
           variants: [
             {
@@ -469,6 +473,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           metadata: {
             is_modifier_group: true,
             is_required: false,
+            is_multiple: false, // Can only select one meal upgrade option
           },
           variants: [
             {
@@ -500,6 +505,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           metadata: {
             is_modifier_group: true,
             is_required: true,
+            is_multiple: false, // Only one fries size can be selected
           },
           variants: [
             {
@@ -540,6 +546,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           metadata: {
             is_modifier_group: true,
             is_required: true,
+            is_multiple: false, // Only one drink size can be selected
           },
           variants: [
             {
@@ -580,6 +587,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           metadata: {
             is_modifier_group: true,
             is_required: false,
+            is_multiple: false, // Only one ice level can be selected
           },
           variants: [
             {
