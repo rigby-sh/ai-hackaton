@@ -192,17 +192,21 @@ async function handleWebSocketMessage(
         ]);
         console.timeEnd("generate response");
 
-        logger.info(`[WEBSOCKET JOB] Raw Response: ${response.text}`);
+        logger.info(
+            `[WEBSOCKET JOB] Raw Response: ${
+                response.text ?? "Response failed to generate"
+            }`
+        );
 
         // Stream audio and text chunks from the response
-        if (response.text) {
-            console.time("stream audio");
-            await streamAudioToWebSocket(response.text, ws, logger);
-            console.timeEnd("stream audio");
-        }
+        console.time("stream audio");
+        await streamAudioToWebSocket(
+            response.text ?? "Response failed to generate",
+            ws,
+            logger
+        );
+        console.timeEnd("stream audio");
     }
-
-    // TODO: Add other actions here
 }
 
 export const reinitializeCartWebSocket = async () => {
