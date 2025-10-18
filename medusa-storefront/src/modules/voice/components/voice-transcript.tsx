@@ -12,7 +12,7 @@ export function VoiceTranscript() {
   const { status, error } = useVoiceStore()
   const scrollRef = useRef<HTMLDivElement>(null)
   
-  const { connect, startListening, stopListening, isRecording, isConnected, reinitializeCart, skipAudio, isPlaying } =
+  const { connect, startListening, stopListening, isRecording, isConnected, reinitializeCart } =
     useVoiceSession({
       wsUrl: typeof window !== 'undefined' ? (process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8080") : "",
       autoConnect: true,
@@ -137,8 +137,8 @@ export function VoiceTranscript() {
             </motion.div>
           </motion.button>
 
-          {/* Persistent Status and Controls */}
-          <div className="w-full space-y-3">
+          {/* Persistent Status Display */}
+          <div className="w-full">
             {/* Status Display - Always visible */}
             <div className="w-full px-4 py-3 bg-slate-800/50 rounded-lg border border-slate-600">
               <div className="flex items-center justify-between">
@@ -183,36 +183,6 @@ export function VoiceTranscript() {
                 </div>
               </div>
             </div>
-
-            {/* Skip Button - Always visible, disabled when not speaking */}
-            <motion.button
-              onClick={skipAudio}
-              disabled={status !== "speaking"}
-              whileHover={status === "speaking" ? { scale: 1.02 } : {}}
-              whileTap={status === "speaking" ? { scale: 0.98 } : {}}
-              className={`
-                w-full px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2
-                ${status === "speaking" 
-                  ? 'bg-slate-700 hover:bg-slate-600 text-white cursor-pointer shadow-lg' 
-                  : 'bg-slate-800/30 text-slate-500 cursor-not-allowed border border-slate-700/50'
-                }
-              `}
-            >
-              <svg 
-                className="w-4 h-4" 
-                fill="none" 
-                viewBox="0 0 24 24" 
-                stroke="currentColor"
-              >
-                <path 
-                  strokeLinecap="round" 
-                  strokeLinejoin="round" 
-                  strokeWidth={2} 
-                  d="M13 5l7 7-7 7M5 5l7 7-7 7" 
-                />
-              </svg>
-              {status === "speaking" ? "Skip Audio" : "Skip (Not Playing)"}
-            </motion.button>
           </div>
 
           {/* Error Display */}
