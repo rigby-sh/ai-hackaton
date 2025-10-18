@@ -26,6 +26,18 @@ interface Cart {
   region_id: string;
 }
 
+const getCartImpl = async (cartId: string) => {
+  const response = await fetch(`${MEDUSA_URL}/store/carts/${cartId}`, {
+    headers: medusaHeaders,
+  });
+  if (!response.ok) {
+    throw new Error(`Failed to fetch cart: ${response.statusText}`);
+  }
+
+  const data = (await response.json()) as { cart: Cart };
+  return data.cart;
+};
+
 // Tool to get current cart contents
 export const getCartTool = createTool({
   id: "get-cart",
@@ -52,19 +64,9 @@ export const getCartTool = createTool({
     }),
   }),
   execute: async ({ context }) => {
-    const response = await fetch(
-      `${MEDUSA_URL}/store/carts/${context.cartId}`,
-      {
-        headers: medusaHeaders,
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`Failed to fetch cart: ${response.statusText}`);
-    }
-
-    const data = (await response.json()) as { cart: Cart };
-    return { cart: data.cart };
+    return {
+      cart: await getCartImpl(context.cartId),
+    };
   },
 });
 
@@ -91,24 +93,15 @@ export const addToCartTool = createTool({
   }),
   outputSchema: z.object({
     success: z.boolean(),
-    cart: z.object({
-      id: z.string(),
-      items: z.array(
-        z.object({
-          id: z.string(),
-          title: z.string(),
-          variant_id: z.string(),
-          quantity: z.number(),
-          unit_price: z.number(),
-          total: z.number(),
-        })
-      ),
-      total: z.number(),
-      subtotal: z.number(),
-    }),
+    lineItemId: z.string(),
     message: z.string(),
   }),
   execute: async ({ context }) => {
+    console.log({
+      variant_id: context.variantId,
+      quantity: context.quantity,
+      parent_line_item_id: context.parentLineItemId,
+    });
     const response = await fetch(
       `${MEDUSA_URL}/store/v2/cart/${context.cartId}/line-items`,
       {
@@ -127,10 +120,26 @@ export const addToCartTool = createTool({
       throw new Error(`Failed to add to cart: ${error}`);
     }
 
-    const data = await response.json();
+    const cart = await getCartImpl(context.cartId);
+
+    console.log(
+      cart.items.find(
+        (item) =>
+          item.variant_id === context.variantId &&
+          (!!context.parentLineItemId
+            ? item.id === context.parentLineItemId
+            : true)
+      )?.id
+    );
     return {
       success: true,
-      cart: data.cart,
+      lineItemId: cart.items.find(
+        (item) =>
+          item.variant_id === context.variantId &&
+          (!!context.parentLineItemId
+            ? item.id === context.parentLineItemId
+            : true)
+      )?.id,
       message: `Added ${context.quantity} item(s) to cart`,
     };
   },
