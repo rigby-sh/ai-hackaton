@@ -24,147 +24,27 @@ async function testSalesAgent() {
   const cartId = cart.id;
 
   // Example 1: Customer wants a burger
-  console.log('📱 Customer: "I want a burger"\n');
+  console.log('📱 Customer: "What burgers do you have?"\n');
 
-  try {
-    const response1 = await agent.generate([
-      {
-        role: "user",
-        content: `Cart ID: ${cartId}. Customer says: "I want a burger"`,
-      },
-    ]);
-
-    console.log("🤖 Agent:", response1.text);
-
-    // console.log("\n--- Tools used ---");
-    // console.log(JSON.stringify(response1.toolCalls, null, 2));
-    console.log("\n");
-  } catch (error) {
-    console.error("Error:", error);
-  }
-
-  // Example 2: Customer accepts recommendation
-  console.log('📱 Customer: "Yes, make it a large meal"\n');
-
-  try {
-    const response2 = await agent.generate([
-      {
-        role: "user",
-        content: `Cart ID: ${cartId}. Customer says: "I want a burger"`,
-      },
-      {
-        role: "assistant",
-        content:
-          "Great choice! We have Classic, Cheese, and Veggie burgers. Would you like to make it a meal with fries and a drink?",
-      },
-      {
-        role: "user",
-        content: "Yes, make it a large meal",
-      },
-    ]);
-
-    console.log("🤖 Agent:", response2.text);
-    // console.log("\n--- Tools used ---");
-    // console.log(JSON.stringify(response2.toolCalls, null, 2));
-    console.log("\n");
-  } catch (error) {
-    console.error("Error:", error);
-  }
-
-  // Example 3: Get cart contents
-  console.log('📱 Request: "What\'s in my cart?"\n');
-
-  try {
-    const response3 = await agent.generate([
-      {
-        role: "user",
-        content: `Cart ID: ${cartId}. Customer asks: "What's in my cart?"`,
-      },
-    ]);
-
-    console.log("🤖 Agent:", response3.text);
-    console.log("\n");
-  } catch (error) {
-    console.error("Error:", error);
-  }
-}
-
-/**
- * Example: ElevenLabs Integration (Pseudo-code)
- *
- * This shows how you would integrate with ElevenLabs voice agent
- */
-async function elevenLabsIntegrationExample() {
-  // This is pseudo-code showing the integration pattern
-
-  // 1. ElevenLabs receives voice input
-  const customerSpeech = "I want a burger"; // From ElevenLabs STT
-
-  // 2. Get cart from session
-  const cartId = "user_session_cart_id";
-
-  // 3. Call sales agent
-  const agent = mastra.getAgent("salesAgent");
-  const response = await agent.generate([
+  const response1 = await agent.generate([
     {
       role: "user",
-      content: `Cart ID: ${cartId}. Customer says: "${customerSpeech}"`,
+      content: `Cart ID: ${cartId}. Customer says: "What burgers do you have?"`,
     },
   ]);
 
-  // 4. Send response back to ElevenLabs TTS
-  const agentResponse = response.text;
-  // elevenLabs.speak(agentResponse); // ElevenLabs TTS
+  console.log("🤖 Agent:", response1.text);
 
-  console.log("Integration flow:");
-  console.log("1. Voice → ElevenLabs STT →", customerSpeech);
-  console.log("2. Text → Sales Agent →", agentResponse);
-  console.log("3. Text → ElevenLabs TTS → Voice");
-}
+  console.log("\n");
 
-/**
- * Example: REST API Integration
- *
- * Shows how to expose the agent via REST API for the voice agent
- */
-function restAPIExample() {
-  // Express.js example
-  console.log(`
-Example REST API Integration:
-
-// In your Express.js server
-import express from 'express';
-import { mastra } from './mastra/index';
-
-const app = express();
-app.use(express.json());
-
-// Endpoint for voice agent to call
-app.post('/api/sales-agent/chat', async (req, res) => {
-  const { cartId, message, conversationHistory } = req.body;
-  
-  const agent = mastra.getAgent('salesAgent');
-  
-  const messages = [
-    ...conversationHistory,
+  const response2 = await agent.generate([
     {
-      role: 'user',
-      content: \`Cart ID: \${cartId}. Customer says: "\${message}"\`,
+      role: "user",
+      content: `Cart ID: ${cartId}. Customer says: "I want a classic burger"`,
     },
-  ];
-  
-  const response = await agent.generate(messages);
-  
-  res.json({
-    response: response.text,
-    cartUpdated: response.toolCalls.some(t => 
-      ['add-to-cart', 'update-cart-item'].includes(t.toolName)
-    ),
-  });
-});
+  ]);
 
-app.listen(3000);
-  `);
+  console.log("🤖 Agent:", response2.text);
 }
 
 testSalesAgent();
