@@ -1,5 +1,5 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
-import { addToCartWithModifierWorkflow } from "../../../../../workflows/add-to-cart-workflow";
+import { addToCartWithModifierWorkflow } from "../../../../../../workflows/add-to-cart-workflow";
 
 export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
   const body = req.body as {

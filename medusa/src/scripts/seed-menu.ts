@@ -11,6 +11,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
 
   await pgConnection.raw("DELETE FROM product");
   await pgConnection.raw("DELETE FROM product_category");
+  await pgConnection.raw("DELETE FROM product_sales_channel");
 
   const [burgersCategory, friesCategory, drinksCategory] =
     await productModule.createProductCategories([
@@ -28,7 +29,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
       },
     ]);
 
-  const salesChannels = [{ id: "sc_01K7V2EPWRV2Q6Z5KPNT8PARR8" }];
+  const salesChannels = [{ id: "sc_01K7VD0AQ5NBWRVNX7HPAKDT30" }];
 
   await createProductsWorkflow(container).run({
     input: {
@@ -49,6 +50,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Single",
               options: { Size: "Single" },
               prices: [{ amount: 15, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [
                   "mg_remove_ingredient",
@@ -62,6 +64,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Double",
               options: { Size: "Double" },
               prices: [{ amount: 19, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [
                   "mg_remove_ingredient",
@@ -75,6 +78,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Triple",
               options: { Size: "Triple" },
               prices: [{ amount: 22, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [
                   "mg_remove_ingredient",
@@ -102,6 +106,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Single",
               prices: [{ amount: 16, currency_code: "usd" }],
               options: { Size: "Single" },
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [
                   "mg_remove_ingredient",
@@ -115,6 +120,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Double",
               prices: [{ amount: 20, currency_code: "usd" }],
               options: { Size: "Double" },
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [
                   "mg_remove_ingredient",
@@ -128,6 +134,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Triple",
               prices: [{ amount: 23, currency_code: "usd" }],
               options: { Size: "Triple" },
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [
                   "mg_remove_ingredient",
@@ -155,6 +162,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Single",
               prices: [{ amount: 16, currency_code: "usd" }],
               options: { Size: "Single" },
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [
                   "mg_remove_ingredient",
@@ -168,6 +176,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Double",
               prices: [{ amount: 20, currency_code: "usd" }],
               options: { Size: "Double" },
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [
                   "mg_remove_ingredient",
@@ -181,6 +190,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Triple",
               prices: [{ amount: 23, currency_code: "usd" }],
               options: { Size: "Triple" },
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [
                   "mg_remove_ingredient",
@@ -208,6 +218,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Small",
               prices: [{ amount: 7, currency_code: "usd" }],
               options: { Size: "Small" },
+              manage_inventory: false,
               metadata: {
                 modifier_groups: ["mg_sauces"],
               },
@@ -216,6 +227,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Medium",
               prices: [{ amount: 9, currency_code: "usd" }],
               options: { Size: "Medium" },
+              manage_inventory: false,
               metadata: {
                 modifier_groups: ["mg_sauces"],
               },
@@ -224,6 +236,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Large",
               prices: [{ amount: 10.5, currency_code: "usd" }],
               options: { Size: "Large" },
+              manage_inventory: false,
               metadata: {
                 modifier_groups: ["mg_sauces"],
               },
@@ -246,6 +259,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Small",
               prices: [{ amount: 6, currency_code: "usd" }],
               options: { Size: "Small" },
+              manage_inventory: false,
               metadata: {
                 modifier_groups: ["mg_ice_level"],
               },
@@ -254,6 +268,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Medium",
               prices: [{ amount: 8, currency_code: "usd" }],
               options: { Size: "Medium" },
+              manage_inventory: false,
               metadata: {
                 modifier_groups: ["mg_ice_level"],
               },
@@ -262,6 +277,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Large",
               prices: [{ amount: 9.5, currency_code: "usd" }],
               options: { Size: "Large" },
+              manage_inventory: false,
               metadata: {
                 modifier_groups: ["mg_ice_level"],
               },
@@ -290,6 +306,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Remove Cucumber",
               options: { Option: "default" },
               prices: [{ amount: 0, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: ["mg_choose_replacement"],
               },
@@ -298,6 +315,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Remove Carrot",
               options: { Option: "default" },
               prices: [{ amount: 0, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: ["mg_choose_replacement"],
               },
@@ -306,6 +324,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Remove Cheese",
               options: { Option: "default" },
               prices: [{ amount: 0, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: ["mg_choose_replacement"],
               },
@@ -327,6 +346,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Cucumber",
               options: { Option: "default" },
               prices: [{ amount: 0, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [],
               },
@@ -335,6 +355,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Carrot",
               options: { Option: "default" },
               prices: [{ amount: 0, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [],
               },
@@ -343,6 +364,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Cheese",
               options: { Option: "default" },
               prices: [{ amount: 0, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [],
               },
@@ -364,6 +386,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Bacon",
               options: { Option: "default" },
               prices: [{ amount: 3, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [],
               },
@@ -372,6 +395,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Extra Cheese",
               options: { Option: "default" },
               prices: [{ amount: 2, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [],
               },
@@ -380,6 +404,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Jalapeños",
               options: { Option: "default" },
               prices: [{ amount: 1.5, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [],
               },
@@ -388,6 +413,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Extra Patty",
               options: { Option: "default" },
               prices: [{ amount: 6, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [],
               },
@@ -409,6 +435,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Ketchup",
               options: { Option: "default" },
               prices: [{ amount: 0, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [],
               },
@@ -417,6 +444,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Mayo",
               options: { Option: "default" },
               prices: [{ amount: 0, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [],
               },
@@ -425,6 +453,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "BBQ",
               options: { Option: "default" },
               prices: [{ amount: 1, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [],
               },
@@ -446,6 +475,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Regular Meal",
               options: { Option: "default" },
               prices: [{ amount: 9, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: ["mg_fries_size", "mg_drink_size"],
               },
@@ -454,6 +484,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Large Meal",
               options: { Option: "default" },
               prices: [{ amount: 12, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: ["mg_fries_size", "mg_drink_size"],
               },
@@ -475,6 +506,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Small",
               options: { Option: "default" },
               prices: [{ amount: 0, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [],
               },
@@ -483,6 +515,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Medium",
               options: { Option: "default" },
               prices: [{ amount: 2, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [],
               },
@@ -491,6 +524,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Large",
               options: { Option: "default" },
               prices: [{ amount: 3.5, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [],
               },
@@ -512,6 +546,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Small",
               options: { Option: "default" },
               prices: [{ amount: 0, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: ["mg_ice_level"],
               },
@@ -520,6 +555,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Medium",
               options: { Option: "default" },
               prices: [{ amount: 2, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: ["mg_ice_level"],
               },
@@ -528,6 +564,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Large",
               options: { Option: "default" },
               prices: [{ amount: 3.5, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: ["mg_ice_level"],
               },
@@ -549,6 +586,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "No Ice",
               options: { Option: "default" },
               prices: [{ amount: 0, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [],
               },
@@ -557,6 +595,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Less Ice",
               options: { Option: "default" },
               prices: [{ amount: 0, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [],
               },
@@ -565,6 +604,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
               title: "Normal",
               options: { Option: "default" },
               prices: [{ amount: 0, currency_code: "usd" }],
+              manage_inventory: false,
               metadata: {
                 modifier_groups: [],
               },

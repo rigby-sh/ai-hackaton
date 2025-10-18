@@ -23,6 +23,10 @@ export async function setupProductRAG() {
     );
   }
 
+  await pgVector.deleteIndex({
+    indexName: INDEX_NAME,
+  });
+
   await pgVector.createIndex({
     indexName: INDEX_NAME,
     dimension: 1536,

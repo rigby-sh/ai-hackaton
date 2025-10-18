@@ -9,7 +9,7 @@ import {
 export const searchProductsTool = createTool({
   id: "search-products",
   description:
-    "Search for products using semantic search. Use this to find products based on customer requests or descriptions.",
+    "Search for products using semantic search. Returns products with their variants. IMPORTANT: Each product has multiple variants (sizes/options). To add to cart, you must use the variant.id from the variants array, not the productId.",
   inputSchema: z.object({
     query: z
       .string()
@@ -21,11 +21,15 @@ export const searchProductsTool = createTool({
   outputSchema: z.object({
     products: z.array(
       z.object({
-        productId: z.string(),
+        productId: z.string().describe("The product ID (NOT used for cart)"),
         productTitle: z.string(),
         category: z.string(),
         similarity: z.number(),
-        variants: z.array(z.any()),
+        variants: z
+          .array(z.any())
+          .describe(
+            "Array of variants with id, title, and price. Use variant.id when adding to cart."
+          ),
       })
     ),
   }),
@@ -46,7 +50,7 @@ export const searchProductsTool = createTool({
 export const findUpsellsTool = createTool({
   id: "find-upsells",
   description:
-    "Find upsell and cross-sell opportunities based on current cart items. Use this to recommend complementary products or upgrades.",
+    "Find upsell and cross-sell opportunities based on current cart items. Returns products with variants. Remember: use variant.id from the variants array when adding to cart.",
   inputSchema: z.object({
     currentProducts: z
       .array(z.string())
@@ -59,11 +63,13 @@ export const findUpsellsTool = createTool({
   outputSchema: z.object({
     recommendations: z.array(
       z.object({
-        productId: z.string(),
+        productId: z.string().describe("Product ID (NOT for cart)"),
         productTitle: z.string(),
         category: z.string(),
         similarity: z.number(),
-        variants: z.array(z.any()),
+        variants: z
+          .array(z.any())
+          .describe("Use variant.id when adding to cart"),
         reason: z.string(),
       })
     ),
@@ -89,7 +95,7 @@ export const findUpsellsTool = createTool({
 export const getSimilarProductsTool = createTool({
   id: "get-similar-products",
   description:
-    "Find products similar to a given product. Useful for suggesting alternatives or showing variety.",
+    "Find products similar to a given product. Returns products with variants. Remember: use variant.id from the variants array when adding to cart.",
   inputSchema: z.object({
     productName: z
       .string()
@@ -102,11 +108,13 @@ export const getSimilarProductsTool = createTool({
   outputSchema: z.object({
     similarProducts: z.array(
       z.object({
-        productId: z.string(),
+        productId: z.string().describe("Product ID (NOT for cart)"),
         productTitle: z.string(),
         category: z.string(),
         similarity: z.number(),
-        variants: z.array(z.any()),
+        variants: z
+          .array(z.any())
+          .describe("Use variant.id when adding to cart"),
       })
     ),
   }),

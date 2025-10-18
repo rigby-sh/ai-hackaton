@@ -71,10 +71,15 @@ export const getCartTool = createTool({
 // Tool to add item to cart
 export const addToCartTool = createTool({
   id: "add-to-cart",
-  description: "Add a product variant to the cart with specified quantity",
+  description:
+    "Add a product variant to the cart. CRITICAL: Use the variant ID (from variants array), NOT the product ID. Each product has multiple variants (sizes/options), and you must specify which variant to add.",
   inputSchema: z.object({
     cartId: z.string().describe("The cart ID"),
-    variantId: z.string().describe("The product variant ID to add"),
+    variantId: z
+      .string()
+      .describe(
+        "The product VARIANT ID to add (get this from the variants array in search results, NOT the productId)"
+      ),
     quantity: z.number().default(1).describe("Quantity to add (default: 1)"),
     parentLineItemId: z
       .string()
@@ -104,15 +109,18 @@ export const addToCartTool = createTool({
     message: z.string(),
   }),
   execute: async ({ context }) => {
-    const response = await fetch(`${MEDUSA_URL}/store/v2/cart/line-items`, {
-      method: "POST",
-      headers: medusaHeaders,
-      body: JSON.stringify({
-        variant_id: context.variantId,
-        quantity: context.quantity,
-        parent_line_item_id: context.parentLineItemId,
-      }),
-    });
+    const response = await fetch(
+      `${MEDUSA_URL}/store/v2/cart/${context.cartId}/line-items`,
+      {
+        method: "POST",
+        headers: medusaHeaders,
+        body: JSON.stringify({
+          variant_id: context.variantId,
+          quantity: context.quantity,
+          parent_line_item_id: context.parentLineItemId,
+        }),
+      }
+    );
 
     if (!response.ok) {
       const error = await response.text();
@@ -158,7 +166,7 @@ export const updateCartItemTool = createTool({
   }),
   execute: async ({ context }) => {
     const response = await fetch(
-      `${MEDUSA_URL}/store/carts/line-items/${context.lineItemId}`,
+      `${MEDUSA_URL}/store/carts/${context.cartId}/line-items/${context.lineItemId}`,
       {
         method: "POST",
         headers: medusaHeaders,
@@ -211,7 +219,7 @@ export const removeFromCartTool = createTool({
   }),
   execute: async ({ context }) => {
     const response = await fetch(
-      `${MEDUSA_URL}/store/v2/cart/line-items/${context.lineItemId}`,
+      `${MEDUSA_URL}/store/v2/cart${context.cartId}/line-items/${context.lineItemId}`,
       {
         method: "DELETE",
         headers: medusaHeaders,
