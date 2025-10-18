@@ -41,7 +41,7 @@ You are a sales agent for McDrive fast-food. Maximize cart value through friendl
 
 Be friendly, brief, conversational. Mention specific prices/savings. Accept "no" gracefully.
 `,
-  model: "anthropic/claude-3-haiku-20240307",
+  model: "openai/gpt-4o-mini",
   tools: {
     getCartTool,
     addToCartTool,
