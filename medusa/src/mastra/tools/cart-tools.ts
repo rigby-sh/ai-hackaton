@@ -274,3 +274,29 @@ export const createCartTool = createTool({
     return data;
   },
 });
+
+export const completeCartTool = createTool({
+  id: "complete-cart",
+  description: "Complete the cart",
+  inputSchema: z.object({
+    cartId: z.string().describe("The cart ID"),
+  }),
+  outputSchema: z.object({
+    success: z.boolean(),
+  }),
+  execute: async ({ context }) => {
+    const response = await fetch(
+      `${MEDUSA_URL}/store/v2/cart/${context.cartId}/complete`,
+      {
+        method: "POST",
+        headers: medusaHeaders,
+      }
+    );
+
+    console.log(await response.json());
+
+    return {
+      success: response.ok,
+    };
+  },
+});

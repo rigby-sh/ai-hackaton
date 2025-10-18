@@ -1,15 +1,16 @@
 /**
- * Example: Using the Sales Agent
+ * Interactive Example: Real-time Conversation with the Sales Agent
  *
- * This demonstrates how to integrate the McDrive sales agent
- * with an external voice agent (like ElevenLabs)
+ * This demonstrates how you can interactively prompt the McDrive sales agent
+ * via the terminal, asking questions and getting responses in real time.
  */
 
 import { mastra } from "../mastra/index";
 import { createCartImpl } from "../mastra/tools/cart-tools";
+import readline from "readline";
 
-async function testSalesAgent() {
-  console.log("🚀 Testing McDrive Sales Agent\n");
+async function interactiveSalesAgent() {
+  console.log("🚀 Interactive McDrive Sales Agent\n");
 
   // Get the sales agent
   const agent = mastra.getAgent("salesAgent");
@@ -19,32 +20,40 @@ async function testSalesAgent() {
     return;
   }
 
-  // Simulate a conversation with cart ID
+  // Prepare a cart for the conversation
   const { cart } = await createCartImpl();
   const cartId = cart.id;
 
-  // Example 1: Customer wants a burger
-  console.log('📱 Customer: "What burgers do you have?"\n');
+  // Create readline interface for user input
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
 
-  const response1 = await agent.generate([
-    {
-      role: "user",
-      content: `Cart ID: ${cartId}. Customer says: "What burgers do you have?"`,
-    },
-  ]);
+  console.log(`💬 Start chatting with the sales agent! (type "exit" to quit)`);
+  console.log(`(Your cart ID is: ${cartId})\n`);
 
-  console.log("🤖 Agent:", response1.text);
+  async function promptUser() {
+    rl.question("You: ", async (userInput: string) => {
+      if (userInput.trim().toLowerCase() === "exit") {
+        rl.close();
+        console.log("👋 Conversation ended.");
+        return;
+      }
 
-  console.log("\n");
+      // Compose the user turn
+      const response = await agent.generate([
+        {
+          role: "user",
+          content: `Cart ID: ${cartId}. Customer says: "${userInput}"`,
+        },
+      ]);
+      console.log("🤖 Agent:", response.text, "\n");
+      promptUser();
+    });
+  }
 
-  const response2 = await agent.generate([
-    {
-      role: "user",
-      content: `Cart ID: ${cartId}. Customer says: "I want a classic burger"`,
-    },
-  ]);
-
-  console.log("🤖 Agent:", response2.text);
+  promptUser();
 }
 
-testSalesAgent();
+interactiveSalesAgent();

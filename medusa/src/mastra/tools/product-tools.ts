@@ -52,9 +52,9 @@ export const searchProductsTool = createTool({
 
     return {
       products: results.map((r) => ({
-        productId: r.productId,
-        productTitle: r.productTitle,
-        category: r.category,
+        productId: r.metadata.id,
+        productTitle: r.metadata.title,
+        category: r.metadata.category,
         similarity: r.similarity,
         variants: (r.metadata.variants || []).map((v: any) => ({
           id: v.id,
@@ -103,9 +103,9 @@ export const findUpsellsTool = createTool({
     );
     return {
       recommendations: results.map((r) => ({
-        productId: r.productId,
-        productTitle: r.productTitle,
-        category: r.category,
+        productId: r.metadata.id,
+        productTitle: r.metadata.title,
+        category: r.metadata.category,
         similarity: r.similarity,
         variants: r.metadata.variants || [],
         reason: `Complements your ${context.currentProducts.join(", ")}`,
@@ -147,9 +147,9 @@ export const getSimilarProductsTool = createTool({
     );
     return {
       similarProducts: results.map((r) => ({
-        productId: r.productId,
-        productTitle: r.productTitle,
-        category: r.category,
+        productId: r.metadata.id,
+        productTitle: r.metadata.title,
+        category: r.metadata.category,
         similarity: r.similarity,
         variants: r.metadata.variants || [],
       })),
@@ -171,9 +171,6 @@ export const getModifierGroupsTool = createTool({
       z.object({
         id: z.string(),
         title: z.string(),
-        isRequired: z
-          .boolean()
-          .describe("If true, customer MUST make a selection"),
         isMultiple: z
           .boolean()
           .describe(
@@ -193,9 +190,6 @@ export const getModifierGroupsTool = createTool({
         ),
       })
     ),
-    hasRequiredModifiers: z
-      .boolean()
-      .describe("Quick check: true if ANY modifier group is required"),
   }),
   execute: async ({ context }) => {
     // Fetch the variant details
@@ -237,7 +231,6 @@ export const getModifierGroupsTool = createTool({
       return {
         id: mg.id,
         title: mg.title,
-        isRequired: mg.metadata?.is_required || false,
         isMultiple: mg.metadata?.is_multiple || false,
         options: mg.variants.map((v: any) => ({
           id: v.id,
@@ -248,15 +241,10 @@ export const getModifierGroupsTool = createTool({
       };
     });
 
-    const hasRequiredModifiers = modifierGroups.some(
-      (mg: any) => mg.isRequired
-    );
-
     return {
       variantId: variant.id,
       variantTitle: variant.title,
       modifierGroups,
-      hasRequiredModifiers,
     };
   },
 });

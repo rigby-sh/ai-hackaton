@@ -62,7 +62,7 @@ export async function setupProductRAG() {
   const products = await fetchAllProducts(MEDUSA_URL);
   console.log(`✅ Fetched ${products.length} products`);
 
-  const embedings = [];
+  const embedings: number[][] = [];
 
   for (const product of prepareProductsForEmbedding(products)) {
     const embedding = await generateEmbedding(product.text);
