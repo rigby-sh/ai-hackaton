@@ -57,7 +57,7 @@ export interface TranscriptMessage {
 
 export interface TranscriptionMessage {
   type: "transcription"
-  text: string
+  transcription: string
   sessionId: string
 }
 

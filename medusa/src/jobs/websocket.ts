@@ -171,7 +171,13 @@ async function handleWebSocketMessage(
         const transcription = await transcribeAudio(data.data, logger);
         console.timeEnd("transcribe audio");
 
-        ws.send(JSON.stringify({ transcription }));
+        ws.send(
+            JSON.stringify({
+                type: "transcription",
+                transcription: transcription,
+                sessionId: data.sessionId,
+            })
+        );
 
         logger.info(`[WEBSOCKET JOB] Transcription: ${transcription}`);
 
@@ -179,49 +185,15 @@ async function handleWebSocketMessage(
         const response = await agent.generate([
             {
                 role: "user",
-                content: `Cart ID: ${cartId}. Customer says: "${transcription}". Return response as JSON with: "text" (your response to speak) and "uiActions" (optional UI updates like updateCart).`,
+                content: `Cart ID: ${cartId}. Customer says: "${transcription}".`,
             },
         ]);
         console.timeEnd("generate response");
 
         logger.info(`[WEBSOCKET JOB] Raw Response: ${response.text}`);
 
-        try {
-            // Parse the agent response as JSON
-            const cleanedResponse = response.text
-                .replace(/```json\n?/g, "")
-                .replace(/```\n?/g, "")
-                .trim();
-
-            const agentResponse = JSON.parse(cleanedResponse);
-
-            logger.info(
-                `[WEBSOCKET JOB] Parsed Response: ${JSON.stringify(
-                    agentResponse
-                )}`
-            );
-
-            // Send JSON response to frontend
-            ws.send(
-                JSON.stringify({
-                    type: "agent_response",
-                    data: agentResponse,
-                    sessionId: data.sessionId,
-                })
-            );
-
-            // Stream audio from the text field
-            if (agentResponse.text) {
-                console.time("stream audio");
-                await streamAudioToWebSocket(agentResponse.text, ws, logger);
-                console.timeEnd("stream audio");
-            }
-        } catch (error) {
-            logger.error(
-                `[WEBSOCKET JOB] Failed to parse agent response: ${error.message}`
-            );
-
-            // Fallback: treat entire response as text
+        // Stream audio and text chunks from the response
+        if (response.text) {
             console.time("stream audio");
             await streamAudioToWebSocket(response.text, ws, logger);
             console.timeEnd("stream audio");
