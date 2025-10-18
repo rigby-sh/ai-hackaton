@@ -2,6 +2,7 @@ import { create } from "zustand"
 import { VoiceStatus, Message, CustomizationRequest } from "types/voice"
 import { Cart } from "types/cart"
 import { HttpTypes } from "@medusajs/types"
+import { setClientCookie } from '../util/client-cookies'
 
 interface VoiceState {
   // Session
@@ -116,7 +117,18 @@ export const useVoiceStore = create<VoiceState>((set, get) => ({
 
   setAllProducts: (products) => set({ allProducts: products }),
 
-  updateCart: (cart) => set({ cart }),
+  updateCart: (cart) => {
+    // Save cart_id to cookie for future requests
+    if (cart?.id) {
+      try {
+        setClientCookie('_medusa_cart_id', cart.id, 7)
+        console.log('[Voice Store] Cart ID saved to cookie:', cart.id)
+      } catch (error) {
+        console.error('[Voice Store] Failed to save cart_id cookie:', error)
+      }
+    }
+    set({ cart })
+  },
 
   openCustomization: (data) =>
     set({

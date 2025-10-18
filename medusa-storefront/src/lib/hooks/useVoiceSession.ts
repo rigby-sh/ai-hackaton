@@ -3,6 +3,7 @@ import { useVoiceStore } from "../store/voice-store"
 import { VoiceWebSocketClient, generateSessionId } from "../websocket/client"
 import { AudioRecorder } from "../audio/recorder"
 import { AudioPlayer } from "../audio/player"
+import { refreshCart } from "../data/voice-cart"
 
 interface UseVoiceSessionOptions {
   wsUrl: string
@@ -72,12 +73,27 @@ export function useVoiceSession({
     })
 
     // Handle audio stream start
-    wsClient.current.on("audio_stream_start", (msg: any) => {
+    wsClient.current.on("audio_stream_start", async (msg: any) => {
       console.log(
         `[Voice Session] Audio stream starting (${msg.totalChunks} chunks)`
       )
       setStatus("speaking")
       audioPlayer.current?.clearQueue() // Clear any previous audio
+      
+      // Refresh cart data when audio starts (backend has processed the order)
+      console.log('[Voice Session] Refreshing cart data...')
+      try {
+        const cart = await refreshCart()
+        if (cart) {
+          updateCart(cart)
+          console.log('[Voice Session] Cart refreshed:', {
+            items: cart.items.length,
+            total: cart.total
+          })
+        }
+      } catch (error) {
+        console.error('[Voice Session] Failed to refresh cart:', error)
+      }
     })
 
     // Handle audio chunk metadata - append text progressively

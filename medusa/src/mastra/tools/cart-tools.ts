@@ -228,7 +228,7 @@ export const removeFromCartTool = createTool({
   }),
   execute: async ({ context }) => {
     const response = await fetch(
-      `${MEDUSA_URL}/store/v2/cart${context.cartId}/line-items/${context.lineItemId}`,
+      `${MEDUSA_URL}/store/v2/cart/${context.cartId}/line-items/${context.lineItemId}`,
       {
         method: "DELETE",
         headers: medusaHeaders,

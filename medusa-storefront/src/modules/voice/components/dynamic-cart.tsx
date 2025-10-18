@@ -4,18 +4,58 @@ import { useVoiceStore, selectCartItemCount, selectCartTotal } from "@lib/store/
 import { CartItem } from "./cart-item"
 import { motion, AnimatePresence } from "framer-motion"
 import Link from "next/link"
+import { useState } from "react"
+import { refreshCart } from "@lib/data/voice-cart"
 
 export function DynamicCart() {
   const cart = useVoiceStore((state) => state.cart)
+  const updateCart = useVoiceStore((state) => state.updateCart)
   const itemCount = useVoiceStore(selectCartItemCount)
   const total = useVoiceStore(selectCartTotal)
+  const [isRefreshing, setIsRefreshing] = useState(false)
+
+  // Log cart content for debugging
+  console.log('[Dynamic Cart] Current cart state:', {
+    hasCart: !!cart,
+    cartId: cart?.id,
+    itemCount,
+    items: cart?.items?.map(item => ({
+      id: item.id,
+      title: item.title,
+      variant: item.variant_title,
+      quantity: item.quantity,
+      price: item.unit_price,
+      total: item.total,
+      customizations: item.customizations?.length || 0
+    })),
+    subtotal: cart?.subtotal,
+    total: cart?.total,
+    currency: cart?.currency_code
+  })
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true)
+    console.log('[Dynamic Cart] Manually refreshing cart...')
+    
+    try {
+      const freshCart = await refreshCart()
+      if (freshCart) {
+        updateCart(freshCart)
+        console.log('[Dynamic Cart] Cart refreshed successfully')
+      }
+    } catch (error) {
+      console.error('[Dynamic Cart] Failed to refresh cart:', error)
+    } finally {
+      setTimeout(() => setIsRefreshing(false), 500) // Show spinner for at least 500ms
+    }
+  }
 
   if (!cart) {
     return (
       <motion.div
         initial={{ y: 100 }}
         animate={{ y: 0 }}
-        className="fixed bottom-0 left-0 right-0 bg-gradient-to-r from-slate-900 to-slate-800 border-t-2 border-slate-700 shadow-2xl p-6 z-30"
+        className="fixed bottom-0 left-0 right-[400px] bg-gradient-to-r from-slate-900 to-slate-800 border-t-2 border-slate-700 shadow-2xl p-6 z-30"
       >
         <div className="max-w-7xl mx-auto text-center">
           <p className="text-slate-400 text-lg">Your cart is empty</p>
@@ -37,7 +77,7 @@ export function DynamicCart() {
       initial={{ y: 100 }}
       animate={{ y: 0 }}
       transition={{ type: "spring", damping: 25 }}
-      className="fixed bottom-0 left-0 right-0 bg-gradient-to-r from-slate-900 to-slate-800 border-t-2 border-gold-500 shadow-2xl z-30"
+      className="fixed bottom-0 left-0 right-[400px] bg-gradient-to-r from-slate-900 to-slate-800 border-t-2 border-gold-500 shadow-2xl z-30"
     >
       <div className="max-w-7xl mx-auto p-6">
         {/* Header */}
@@ -56,6 +96,32 @@ export function DynamicCart() {
               </motion.div>
             )}
           </div>
+
+          {/* Refresh Button */}
+          <motion.button
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <svg 
+              className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`}
+              fill="none" 
+              viewBox="0 0 24 24" 
+              stroke="currentColor"
+            >
+              <path 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                strokeWidth={2} 
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" 
+              />
+            </svg>
+            <span className="text-sm font-medium">
+              {isRefreshing ? 'Refreshing...' : 'Refresh'}
+            </span>
+          </motion.button>
         </div>
 
         {/* Cart Items */}

@@ -4,6 +4,8 @@ import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
 import { mastra } from "../mastra";
 import { createCartImpl } from "../mastra/tools/cart-tools";
 
+let cartId: string;
+
 const agent = mastra.getAgent("salesAgent");
 
 if (!agent) {
@@ -203,8 +205,17 @@ async function handleWebSocketMessage(
     // TODO: Add other actions here
 }
 
+export const reinitializeCartWebSocket = async () => {
+    const { cart } = await createCartImpl();
+    cartId = cart.id;
+
+    return cartId;
+};
+
 export default async function websocketJob(container: MedusaContainer) {
     const logger = container.resolve("logger");
+
+    await reinitializeCartWebSocket();
 
     const port = parseInt(process.env.WEBSOCKET_PORT || "8080", 10);
 
@@ -216,9 +227,6 @@ export default async function websocketJob(container: MedusaContainer) {
 
     wss.on("connection", async (ws) => {
         logger.info("[WEBSOCKET JOB] New client connected");
-
-        const { cart } = await createCartImpl();
-        const cartId = cart.id;
 
         ws.send(
             JSON.stringify({

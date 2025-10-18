@@ -37,7 +37,7 @@ export function VoiceController({
   const isActive = isRecording || status === "processing" || status === "speaking"
 
   return (
-    <div className="fixed bottom-32 left-[62.5%] -translate-x-1/2 z-50 flex flex-col items-center">
+    <div className="fixed bottom-32 z-50 flex flex-col items-center" style={{ left: 'calc(50% - 200px)' }}>
       {/* Status Label */}
       <AnimatePresence>
         {isActive && (

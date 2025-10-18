@@ -1,4 +1,7 @@
 import { ClientMessage, ServerMessage } from "types/websocket"
+import { getCartId } from "../util/get-cart-id"
+import { removeClientCookie, setClientCookie } from "../util/client-cookies"
+import { refreshCart } from "../data/voice-cart"
 
 type MessageHandler = (message: ServerMessage) => void
 
@@ -23,7 +26,12 @@ export class VoiceWebSocketClient {
   connect(): Promise<void> {
     return new Promise((resolve, reject) => {
       try {
-        const wsUrl = `${this.url}?session=${this.sessionId}`
+        // Clear cart_id cookie to force backend to create new cart
+        removeClientCookie('_medusa_cart_id')
+        console.log('[WebSocket] Cleared cart_id cookie - backend will create new cart')
+        
+        // Connect without cart_id (fresh session)
+        let wsUrl = `${this.url}?session=${this.sessionId}`
         this.ws = new WebSocket(wsUrl)
         this.ws.binaryType = "arraybuffer" // Handle binary data as ArrayBuffer
         this.isIntentionallyClosed = false
@@ -102,7 +110,34 @@ export class VoiceWebSocketClient {
 
     // Handle JSON messages
     try {
-      const message: ServerMessage = JSON.parse(event.data)
+      const data: any = JSON.parse(event.data)
+      
+      // Log all WebSocket messages for debugging
+      console.log('[WebSocket] Raw message received:', JSON.stringify(data, null, 2))
+      
+      // Handle initial cart ID from backend
+      if ('cartId' in data && typeof data.cartId === 'string') {
+        console.log('[WebSocket] Received initial cart ID:', data.cartId)
+        setClientCookie('_medusa_cart_id', data.cartId, 7)
+        console.log('[WebSocket] Cookie set, now reading it back:', getCartId())
+        
+        // Fetch the cart data to populate the store (pass cartId directly)
+        refreshCart(data.cartId).then((cart) => {
+          console.log('[WebSocket] Cart fetched, result:', cart)
+          if (cart) {
+            // Need to dynamically import to avoid circular dependency
+            import('@lib/store/voice-store').then(({ useVoiceStore }) => {
+              useVoiceStore.getState().updateCart(cart)
+              console.log('[WebSocket] Cart updated in store')
+            })
+          }
+        }).catch((error) => {
+          console.error('[WebSocket] Failed to fetch cart:', error)
+        })
+        return
+      }
+
+      const message: ServerMessage = data
       console.log("[WebSocket] Received:", message.type)
 
       this.lastMessageType = message.type

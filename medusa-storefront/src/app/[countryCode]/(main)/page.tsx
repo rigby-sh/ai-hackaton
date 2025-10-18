@@ -6,6 +6,7 @@ import { ProductGrid } from "@modules/voice/components/product-grid"
 import { DynamicCart } from "@modules/voice/components/dynamic-cart"
 import { CustomizationModal } from "@modules/voice/components/customization-modal"
 import { ProductsInitializer } from "@modules/voice/components/products-initializer"
+import { CartInitializer } from "@modules/voice/components/cart-initializer"
 
 export const metadata: Metadata = {
   title: "Voice Order - Restaurant",
@@ -26,9 +27,12 @@ export default async function Home(props: {
 
 
   return (
-    <div className="min-h-screen bg-kiosk-dark flex flex-col">
+    <div className="min-h-screen bg-kiosk-dark flex flex-col gap-4">
       {/* Initialize products in store */}
       <ProductsInitializer allProducts={allProducts} />
+      
+      {/* Initialize cart from backend */}
+      <CartInitializer />
 
       {/* Voice Controller (Floating Center Bottom) */}
       <VoiceController
@@ -36,18 +40,15 @@ export default async function Home(props: {
         autoConnect={true}
       />
 
-      {/* Main Split Layout */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Left: Conversation Panel (1/4) */}
-        <aside className="w-1/4 min-w-[320px] border-r-2 border-gold-500/30">
-          <VoiceTranscript />
-        </aside>
+      {/* Main Scrollable Content */}
+      <main className="flex-1 overflow-y-auto overflow-x-hidden pb-64 pr-[400px] px-8 py-12">
+        <ProductGrid products={products} />
+      </main>
 
-        {/* Right: Product Grid (3/4) */}
-        <main className="flex-1 overflow-y-auto pb-64 px-8 py-12">
-          <ProductGrid products={products} />
-        </main>
-      </div>
+      {/* Fixed Conversation Panel (Right Side) */}
+      <aside className="fixed right-0 top-0 bottom-0 w-[400px] border-l-2 border-gold-500/30 z-40">
+        <VoiceTranscript />
+      </aside>
 
       {/* Dynamic Cart (Fixed Bottom) */}
       <DynamicCart />
