@@ -6,6 +6,7 @@ import {
   fetchAllProducts,
   prepareProductsForEmbedding,
 } from "../utils/medusa-client";
+import "dotenv/config";
 
 const MEDUSA_URL = process.env.MEDUSA_BACKEND_URL || "http://localhost:9000";
 const POSTGRES_CONNECTION_STRING = process.env.POSTGRES_CONNECTION_STRING;

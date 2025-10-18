@@ -1,11 +1,9 @@
 import { Mastra } from "@mastra/core/mastra";
 import { PinoLogger } from "@mastra/loggers";
 import { LibSQLStore } from "@mastra/libsql";
-import { weatherWorkflow } from "./workflows/weather-workflow";
 import { salesAgent } from "./agents/sales-agent";
 
 export const mastra = new Mastra({
-  workflows: { weatherWorkflow },
   agents: {
     salesAgent,
   },

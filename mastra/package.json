@@ -8,8 +8,8 @@
     "dev": "mastra dev",
     "build": "mastra build",
     "start": "mastra start",
-    "setup-rag": "tsx src/mastra/rag/setup-product-rag.ts",
-    "example": "tsx src/examples/sales-agent-example.ts"
+    "setup-rag": "npx tsx src/mastra/rag/setup-product-rag.ts",
+    "example": "npx tsx src/examples/sales-agent-example.ts"
   },
   "keywords": [],
   "author": "",

@@ -1,17 +1,13 @@
 import { createTool } from "@mastra/core/tools";
 import { z } from "zod";
+import { medusaHeaders } from "../utils/medusa-client";
 
 const MEDUSA_URL = process.env.MEDUSA_BACKEND_URL || "http://localhost:9000";
-const publishableKey = process.env.MEDUSA_PUBLISHABLE_KEY;
+const regionId = process.env.MEDUSA_REGION_ID;
 
-if (!publishableKey) {
-  throw new Error("MEDUSA_PUBLISHABLE_KEY environment variable is required");
+if (!regionId) {
+  throw new Error("MEDUSA_REGION_ID environment variable is required");
 }
-
-const headers = {
-  "Content-Type": "application/json",
-  "x-publishable-api-key": publishableKey,
-};
 
 interface CartLineItem {
   id: string;
@@ -59,7 +55,7 @@ export const getCartTool = createTool({
     const response = await fetch(
       `${MEDUSA_URL}/store/carts/${context.cartId}`,
       {
-        headers,
+        headers: medusaHeaders,
       }
     );
 
@@ -110,7 +106,7 @@ export const addToCartTool = createTool({
   execute: async ({ context }) => {
     const response = await fetch(`${MEDUSA_URL}/store/v2/cart/line-items`, {
       method: "POST",
-      headers,
+      headers: medusaHeaders,
       body: JSON.stringify({
         variant_id: context.variantId,
         quantity: context.quantity,
@@ -165,7 +161,7 @@ export const updateCartItemTool = createTool({
       `${MEDUSA_URL}/store/carts/line-items/${context.lineItemId}`,
       {
         method: "POST",
-        headers,
+        headers: medusaHeaders,
         body: JSON.stringify({
           quantity: context.quantity,
         }),
@@ -218,7 +214,7 @@ export const removeFromCartTool = createTool({
       `${MEDUSA_URL}/store/v2/cart/line-items/${context.lineItemId}`,
       {
         method: "DELETE",
-        headers,
+        headers: medusaHeaders,
       }
     );
 
@@ -236,13 +232,10 @@ export const removeFromCartTool = createTool({
   },
 });
 
-// Tool to create a new cart
 export const createCartTool = createTool({
   id: "create-cart",
   description: "Create a new shopping cart",
-  inputSchema: z.object({
-    region_id: z.string().optional().describe("Region ID for the cart"),
-  }),
+  inputSchema: z.object({}),
   outputSchema: z.object({
     cart: z.object({
       id: z.string(),
@@ -251,12 +244,29 @@ export const createCartTool = createTool({
       subtotal: z.number(),
     }),
   }),
-  execute: async ({ context }) => {
+  execute: async () => {
     const response = await fetch(`${MEDUSA_URL}/store/carts`, {
       method: "POST",
-      headers,
+      headers: medusaHeaders,
       body: JSON.stringify({
-        region_id: context.region_id,
+        region_id: regionId,
+        email: "hackathon@test.com",
+        shipping_address: {
+          first_name: "John",
+          last_name: "Doe",
+          email: "hackathon@test.com",
+          phone: "1234567890",
+          address_1: "123 Main St",
+          city: "Anytown",
+        },
+        billing_address: {
+          first_name: "John",
+          last_name: "Doe",
+          email: "hackathon@test.com",
+          phone: "1234567890",
+          address_1: "123 Main St",
+          city: "Anytown",
+        },
       }),
     });
 

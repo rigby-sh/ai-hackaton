@@ -1,3 +1,16 @@
+import "dotenv/config";
+
+const publishableKey = process.env.MEDUSA_PUBLISHABLE_KEY;
+
+if (!publishableKey) {
+  throw new Error("MEDUSA_PUBLISHABLE_KEY environment variable is required");
+}
+
+export const medusaHeaders = {
+  "Content-Type": "application/json",
+  "x-publishable-api-key": publishableKey,
+};
+
 interface MedusaProduct {
   id: string;
   title: string;
@@ -29,9 +42,7 @@ export async function fetchAllProducts(
 ): Promise<MedusaProduct[]> {
   try {
     const response = await fetch(`${medusaUrl}/store/products?limit=1000`, {
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: medusaHeaders,
     });
 
     if (!response.ok) {
