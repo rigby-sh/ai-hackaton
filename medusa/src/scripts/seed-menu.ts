@@ -1,6 +1,7 @@
 import { ExecArgs } from "@medusajs/framework/types";
 import { createProductsWorkflow } from "@medusajs/medusa/core-flows";
 
+// npx medusa exec src/scripts/seed-menu.ts
 export default async function seedDemoData({ container }: ExecArgs) {
   await createProductsWorkflow(container).run({
     input: {
