@@ -1,5 +1,4 @@
 import { embedMany } from "ai";
-import { anthropic } from "@ai-sdk/anthropic";
 import { PgVector } from "@mastra/pg";
 import { MDocument } from "@mastra/rag";
 import {
@@ -7,6 +6,8 @@ import {
   prepareProductsForEmbedding,
 } from "../utils/medusa-client";
 import "dotenv/config";
+
+import { openai } from "../utils/openai";
 
 const MEDUSA_URL = process.env.MEDUSA_BACKEND_URL || "http://localhost:9000";
 const POSTGRES_CONNECTION_STRING = process.env.POSTGRES_CONNECTION_STRING;
@@ -56,10 +57,10 @@ export async function setupProductRAG() {
 
   console.log(`📦 Created ${allChunks.length} chunks from products`);
 
-  console.log("🧠 Generating embeddings with Anthropic...");
+  console.log("🧠 Generating embeddings with OpenAI...");
   const { embeddings } = await embedMany({
     values: allChunks.map((chunk) => chunk.text),
-    model: anthropic.textEmbeddingModel("claude-3-5-sonnet-20241022"),
+    model: openai.embedding("text-embedding-3-small"),
   });
 
   console.log(`✅ Generated ${embeddings.length} embeddings`);

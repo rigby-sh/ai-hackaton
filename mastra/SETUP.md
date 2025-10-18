@@ -77,11 +77,16 @@ Create a `.env` file in the `mastra/` directory:
 ```bash
 # Copy and fill in your values
 cat > .env << 'EOF'
-# Required: Anthropic API Key
+# Required: Anthropic API Key (for Claude 3.5 Sonnet agent)
 ANTHROPIC_API_KEY=sk-ant-xxxxx
 
-# Required: Medusa Backend URL
+# Required: OpenAI API Key (for text embeddings)
+OPENAI_API_KEY=sk-xxxxx
+
+# Required: Medusa Backend Configuration
 MEDUSA_BACKEND_URL=http://localhost:9000
+MEDUSA_PUBLISHABLE_KEY=pk_xxxxx
+MEDUSA_REGION_ID=reg_xxxxx
 
 # Required: PostgreSQL Connection String
 # Local: postgresql://username:password@localhost:5432/mcdrive_vectors
@@ -103,6 +108,15 @@ EOF
 3. Navigate to API Keys
 4. Create a new key
 5. Copy and paste into `.env`
+
+**Get your OpenAI API key:**
+
+1. Go to https://platform.openai.com/api-keys
+2. Create an account or sign in
+3. Click "Create new secret key"
+4. Copy and paste into `.env`
+
+**Note:** We use **Anthropic Claude 3.5 Sonnet** for the sales agent (the best conversational AI) and **OpenAI embeddings** for RAG (since Anthropic doesn't provide embedding models).
 
 ### Step 4: Start Medusa Backend
 

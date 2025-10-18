@@ -11,7 +11,10 @@ npm install
 # 2. Create .env file
 cat > .env << 'EOF'
 ANTHROPIC_API_KEY=your_anthropic_api_key
+OPENAI_API_KEY=your_openai_api_key
 MEDUSA_BACKEND_URL=http://localhost:9000
+MEDUSA_PUBLISHABLE_KEY=your_medusa_publishable_key
+MEDUSA_REGION_ID=your_region_id
 POSTGRES_CONNECTION_STRING=postgresql://user:password@localhost:5432/mcdrive_vectors
 EOF
 

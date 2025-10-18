@@ -1,6 +1,6 @@
 import { embed } from "ai";
-import { anthropic } from "@ai-sdk/anthropic";
 import { PgVector } from "@mastra/pg";
+import { openai } from "../utils/openai";
 
 const POSTGRES_CONNECTION_STRING = process.env.POSTGRES_CONNECTION_STRING;
 const INDEX_NAME = "mcdrive_products";
@@ -29,7 +29,7 @@ export async function queryProducts(
   // Generate embedding for the query
   const { embedding } = await embed({
     value: query,
-    model: anthropic.textEmbeddingModel("claude-3-5-sonnet-20241022"),
+    model: openai.embedding("text-embedding-3-small"),
   });
 
   // Query the vector database

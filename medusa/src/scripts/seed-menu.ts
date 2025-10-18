@@ -11,6 +11,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
 
   await pgConnection.raw("DELETE FROM product");
   await pgConnection.raw("DELETE FROM product_category");
+  await pgConnection.raw("DELETE FROM product_variant");
 
   const [burgersCategory, friesCategory, drinksCategory] =
     await productModule.createProductCategories([
@@ -28,10 +29,13 @@ export default async function seedDemoData({ container }: ExecArgs) {
       },
     ]);
 
+  const salesChannels = [{ id: "sc_01K7V2EPWRV2Q6Z5KPNT8PARR8" }];
+
   await createProductsWorkflow(container).run({
     input: {
       products: [
         {
+          sales_channels: salesChannels,
           title: "Classic Burger",
           category_ids: [burgersCategory.id],
           status: "published",
@@ -84,6 +88,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           ],
         },
         {
+          sales_channels: salesChannels,
           title: "Cheese Burger",
           category_ids: [burgersCategory.id],
           status: "published",
@@ -136,6 +141,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           ],
         },
         {
+          sales_channels: salesChannels,
           title: "Veggie Burger",
           category_ids: [burgersCategory.id],
           status: "published",
@@ -188,6 +194,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           ],
         },
         {
+          sales_channels: salesChannels,
           title: "Fries",
           category_ids: [friesCategory.id],
           status: "published",
@@ -225,6 +232,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           ],
         },
         {
+          sales_channels: salesChannels,
           title: "Drink",
           category_ids: [drinksCategory.id],
           status: "published",
@@ -270,6 +278,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
       products: [
         {
           id: "mg_remove_ingredient",
+          sales_channels: salesChannels,
           title: "Remove Ingredient",
           status: "published",
           options: [{ title: "Option", values: ["default"] }],
@@ -306,6 +315,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         },
         {
           id: "mg_choose_replacement",
+          sales_channels: salesChannels,
           title: "Choose Replacement",
           status: "published",
           options: [{ title: "Option", values: ["default"] }],
@@ -342,6 +352,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         },
         {
           id: "mg_burger_addons",
+          sales_channels: salesChannels,
           title: "Add-ons",
           status: "published",
           options: [{ title: "Option", values: ["default"] }],
@@ -386,6 +397,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         },
         {
           id: "mg_sauces",
+          sales_channels: salesChannels,
           title: "Sauces",
           status: "published",
           options: [{ title: "Option", values: ["default"] }],
@@ -422,6 +434,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         },
         {
           id: "mg_meal_upgrade",
+          sales_channels: salesChannels,
           title: "Make it a Meal",
           status: "published",
           options: [{ title: "Option", values: ["default"] }],
@@ -450,6 +463,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         },
         {
           id: "mg_fries_size",
+          sales_channels: salesChannels,
           title: "Fries Size",
           status: "published",
           options: [{ title: "Option", values: ["default"] }],
@@ -486,6 +500,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         },
         {
           id: "mg_drink_size",
+          sales_channels: salesChannels,
           title: "Drink Size",
           status: "published",
           options: [{ title: "Option", values: ["default"] }],
@@ -522,6 +537,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         },
         {
           id: "mg_ice_level",
+          sales_channels: salesChannels,
           title: "Ice Level",
           status: "published",
           options: [{ title: "Option", values: ["default"] }],

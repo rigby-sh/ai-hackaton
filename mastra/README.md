@@ -29,11 +29,16 @@ npm install
 Create a `.env` file in the root directory:
 
 ```bash
-# Anthropic API Configuration
+# Anthropic API Configuration (for Claude 3.5 Sonnet agent)
 ANTHROPIC_API_KEY=your_anthropic_api_key_here
+
+# OpenAI API Configuration (for embeddings)
+OPENAI_API_KEY=your_openai_api_key_here
 
 # Medusa Backend Configuration
 MEDUSA_BACKEND_URL=http://localhost:9000
+MEDUSA_PUBLISHABLE_KEY=your_medusa_publishable_key
+MEDUSA_REGION_ID=your_region_id
 
 # PostgreSQL Vector Database Configuration
 POSTGRES_CONNECTION_STRING=postgresql://user:password@localhost:5432/mcdrive_vectors
@@ -112,7 +117,7 @@ The core AI agent that maximizes cart value through intelligent upselling. It us
 **RAG Setup** (`src/mastra/rag/setup-product-rag.ts`)
 
 - Chunks product data into embeddings
-- Uses Anthropic's Claude 3.5 Sonnet embedding model
+- Uses OpenAI's text-embedding-3-small model (Anthropic doesn't provide embeddings)
 - Stores in PostgreSQL with pgvector
 
 **Query System** (`src/mastra/rag/query-products.ts`)
