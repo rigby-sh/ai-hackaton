@@ -167,23 +167,4 @@ app.listen(3000);
   `);
 }
 
-// Run examples if executed directly
-if (import.meta.url === `file://${process.argv[1]}`) {
-  (async () => {
-    console.log("=".repeat(60));
-    console.log("  McDrive Sales Agent - Examples");
-    console.log("=".repeat(60));
-    console.log("\n");
-
-    // Comment/uncomment the examples you want to run:
-
-    await testSalesAgent();
-    // await testStreamingResponse();
-    // await elevenLabsIntegrationExample();
-    // restAPIExample();
-
-    console.log("=".repeat(60));
-    console.log("  Examples completed!");
-    console.log("=".repeat(60));
-  })();
-}
+testSalesAgent();

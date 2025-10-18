@@ -19,7 +19,9 @@
     "dev": "medusa develop",
     "test:integration:http": "TEST_TYPE=integration:http NODE_OPTIONS=--experimental-vm-modules jest --silent=false --runInBand --forceExit",
     "test:integration:modules": "TEST_TYPE=integration:modules NODE_OPTIONS=--experimental-vm-modules jest --silent=false --runInBand --forceExit",
-    "test:unit": "TEST_TYPE=unit NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit"
+    "test:unit": "TEST_TYPE=unit NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit",
+    "example": "npx tsx src/examples/sales-agent-example.ts",
+    "setup-rag": "npx tsx src/mastra/rag/setup-product-rag.ts"
   },
   "dependencies": {
     "@elevenlabs/elevenlabs-js": "^2.19.0",
