@@ -35,6 +35,7 @@ export const searchProductsTool = createTool({
   }),
   execute: async ({ context }) => {
     const results = await queryProducts(context.query, context.limit);
+
     return {
       products: results.map((r) => ({
         productId: r.productId,

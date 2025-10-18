@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { embedMany } from "ai";
+import { embed, embedMany } from "ai";
 import { PgVector } from "@mastra/pg";
 import { MDocument } from "@mastra/rag";
 import {
@@ -8,13 +8,39 @@ import {
 } from "../utils/medusa-client";
 import { openai } from "../utils/openai";
 
+const MEDUSA_URL = process.env.MEDUSA_BACKEND_URL || "http://localhost:9000";
+const POSTGRES_CONNECTION_STRING = process.env.POSTGRES_CONNECTION_STRING;
+const INDEX_NAME = "mcdrive_products";
+
+export async function generateEmbedding(chunk: string): Promise<number[]> {
+  const { embedding } = await embed({
+    value: chunk,
+    model: openai.embedding("text-embedding-3-small"),
+  });
+
+  return embedding;
+}
+
 export const pgVector = new PgVector({
   connectionString: process.env.POSTGRES_CONNECTION_STRING!,
 });
 
-const MEDUSA_URL = process.env.MEDUSA_BACKEND_URL || "http://localhost:9000";
-const POSTGRES_CONNECTION_STRING = process.env.POSTGRES_CONNECTION_STRING;
-const INDEX_NAME = "mcdrive_products";
+export async function storeProductEmbedding(
+  embeddings: number[][],
+  products: any[]
+) {
+  if (embeddings.length !== products.length) {
+    throw new Error("Number of embeddings must match number of products");
+  }
+
+  const result = await pgVector.upsert({
+    indexName: INDEX_NAME,
+    vectors: embeddings,
+    metadata: products,
+  });
+
+  return result;
+}
 
 export async function setupProductRAG() {
   if (!POSTGRES_CONNECTION_STRING) {
@@ -36,68 +62,17 @@ export async function setupProductRAG() {
   const products = await fetchAllProducts(MEDUSA_URL);
   console.log(`✅ Fetched ${products.length} products`);
 
-  console.log("📝 Preparing products for embedding...");
-  const productDocs = prepareProductsForEmbedding(products);
+  const embedings = [];
 
-  // Create chunks for each product
-  const allChunks = [];
-  const allMetadata: any[] = [];
+  for (const product of prepareProductsForEmbedding(products)) {
+    const embedding = await generateEmbedding(product.text);
+    embedings.push(embedding);
 
-  for (const doc of productDocs) {
-    // Create a document from the product text
-    const mdoc = MDocument.fromText(doc.text);
-
-    // Chunk the document
-    const chunks = await mdoc.chunk({
-      strategy: "recursive",
-      size: 512,
-      overlap: 50,
-    });
-
-    // Store chunks and their metadata
-    for (const chunk of chunks) {
-      allChunks.push(chunk);
-      allMetadata.push({
-        productId: doc.id,
-        productTitle: doc.title,
-        category: doc.category,
-        isModifierGroup: doc.isModifierGroup,
-        ...doc.metadata,
-      });
-    }
+    console.log(`✅ Generated embedding for ${product.title}`);
   }
 
-  console.log(`📦 Created ${allChunks.length} chunks from products`);
-
-  console.log("🧠 Generating embeddings with OpenAI...");
-  const { embeddings } = await embedMany({
-    values: allChunks.map((chunk) => chunk.text),
-    model: openai.embedding("text-embedding-3-small"),
-  });
-
-  console.log(`✅ Generated ${embeddings.length} embeddings`);
-
-  console.log("💾 Storing embeddings in PostgreSQL...");
-  // Prepare vectors with metadata
-  const vectors = embeddings.map((embedding, index) => ({
-    id: `${allMetadata[index].productId}_${index}`,
-    values: embedding,
-    metadata: allMetadata[index],
-  }));
-
-  await pgVector.upsert({
-    indexName: INDEX_NAME,
-    vectors: vectors.map((v) => v.values),
-  });
-
-  console.log("✅ Product RAG setup complete!");
-  console.log(`📊 Indexed ${vectors.length} product vectors`);
-
-  return {
-    productsCount: products.length,
-    chunksCount: allChunks.length,
-    vectorsCount: vectors.length,
-  };
+  console.log(`✅ Storing ${embedings.length} embeddings in PostgreSQL...`);
+  await storeProductEmbedding(embedings, products);
 }
 
 // Run if executed directly
