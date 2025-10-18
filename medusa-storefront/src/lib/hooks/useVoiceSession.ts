@@ -55,6 +55,22 @@ export function useVoiceSession({
       }
     })
 
+    // Handle binary audio data (streamed from backend)
+    wsClient.current.on("audio_binary", async (msg: any) => {
+      try {
+        console.log("[Voice Session] Playing streamed audio")
+        setStatus("speaking")
+
+        // Play the audio buffer directly (already ArrayBuffer)
+        await audioPlayer.current?.play(msg.data)
+        setStatus("listening")
+      } catch (error) {
+        console.error("Failed to play streamed audio:", error)
+        setError("Failed to play audio response")
+        setStatus("error")
+      }
+    })
+
     wsClient.current.on("transcript", (msg) => {
       if (msg.type === "transcript") {
         addMessage({

@@ -23,7 +23,9 @@ export default async function Home(props: {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Voice Controller (Fixed Top Right) */}
-      <VoiceController wsUrl={process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:9000/voice"} />
+      <VoiceController
+        wsUrl={process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8080"}
+      />
 
       {/* Voice Transcript (Fixed Bottom Left) */}
       <VoiceTranscript />
@@ -32,11 +34,10 @@ export default async function Home(props: {
       <main className="max-w-7xl mx-auto px-4 py-8">
         {/* Page Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">
-            Voice Order
-          </h1>
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">Voice Order</h1>
           <p className="text-gray-600">
-            Click &quot;Start Voice Order&quot; and tell us what you&apos;d like to eat!
+            Click &quot;Start Voice Order&quot; and tell us what you&apos;d like
+            to eat!
           </p>
         </div>
 
