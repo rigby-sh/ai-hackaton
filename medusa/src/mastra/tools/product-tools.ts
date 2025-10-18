@@ -206,6 +206,8 @@ export const getModifierGroupsTool = createTool({
     // Get modifier group IDs from variant metadata
     const modifierGroupIds = variant.metadata?.modifier_groups || [];
 
+    console.log(modifierGroupIds.length);
+
     if (modifierGroupIds.length === 0) {
       return {
         variantId: variant.id,
@@ -226,6 +228,8 @@ export const getModifierGroupsTool = createTool({
     );
 
     const modifierGroupsData = await mgResponse.json();
+
+    console.log("existing modifier groups", modifierGroupsData.products.length);
 
     const modifierGroups = modifierGroupsData.products.map((mg: any) => {
       return {

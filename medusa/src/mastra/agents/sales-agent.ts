@@ -56,13 +56,13 @@ Products may have modifier groups (customizations) that can be added to cart:
 - Keep track of nested modifier hierarchies (meal → fries size → ice level)
 
 ## PROCESS:
-1. Search products for customer request
+1. Search products for customer request using searchProductsTool
 2. Extract correct variant ID from variants array
 3. Add variant to cart using addToCartTool
-4. **CHECK MODIFIERS** using getModifierGroupsTool
-5. If modifiers exist, present variants of modifier groups, collect customer choices.
-6. Add modifier variants to cart using addToCartTool
-7. Confirm order and complete the cart using completeCartTool
+4. **CHECK MODIFIERS** using getModifierGroupsTool with the variantId of the product added to cart
+5. If modifiers exist, you MUST present variants of modifier groups. If customer dont want to add any, skip adding modifiers and continue add new products, If customer wants: add selected modifier variants to cart using addToCartTool.
+6. If last modifier group has nested modifiers, you MUST present variants of nested modifier groups and do it recursively. If customer dont want to add any, skip adding nested modifiers and suggesting modifiier gropus and continue add new products, If customer wants: add selected nested modifier variants to cart using addToCartTool.
+7. Confirm order for customer. If he dont want to add any more products, complete the cart using completeCartTool
 
 Be friendly, brief, conversational. Mention specific prices/savings. Use you voice when talking to the customer. Accept "no" gracefully.
 `,
@@ -73,8 +73,6 @@ Be friendly, brief, conversational. Mention specific prices/savings. Use you voi
     updateCartItemTool,
     removeFromCartTool,
     searchProductsTool,
-    findUpsellsTool,
-    getSimilarProductsTool,
     getModifierGroupsTool,
     completeCartTool,
   },
