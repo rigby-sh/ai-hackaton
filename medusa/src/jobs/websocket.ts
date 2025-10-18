@@ -19,41 +19,108 @@ export enum WebSocketAction {
     AUDIO_CHUNK = "audio_chunk",
 }
 
+// Split text into sentences for chunked streaming
+function splitIntoSentences(text: string): string[] {
+    // Split on sentence boundaries (., !, ?) but keep punctuation
+    const sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
+    return sentences.map((s) => s.trim()).filter((s) => s.length > 0);
+}
+
 async function streamAudioToWebSocket(
     text: string,
     ws: WebSocket,
     logger?: any
 ): Promise<void> {
     try {
-        const audio = await elevenlabs.textToSpeech.convert(
-            "JBFqnCBsd6RMkjVDRZzb", // voice_id
-            {
-                text: text,
-                modelId: "eleven_multilingual_v2",
-                outputFormat: "mp3_44100_128",
-            }
-        );
-
-        // Collect audio chunks from the stream
-        const chunks: Buffer[] = [];
-        for await (const chunk of audio) {
-            chunks.push(Buffer.from(chunk));
-        }
-        const audioBuffer = Buffer.concat(chunks);
+        // Split text into sentences for faster initial response
+        const sentences = splitIntoSentences(text);
 
         if (logger) {
             logger.info(
-                `[WEBSOCKET] Sending audio buffer of ${audioBuffer.length} bytes`
+                `[WEBSOCKET] Streaming ${sentences.length} audio chunks`
             );
         }
-        ws.send(audioBuffer);
+
+        // Send start signal
+        ws.send(
+            JSON.stringify({
+                type: "audio_stream_start",
+                totalChunks: sentences.length,
+            })
+        );
+
+        // Generate and send audio for each sentence
+        for (let i = 0; i < sentences.length; i++) {
+            const sentence = sentences[i];
+
+            if (logger) {
+                logger.info(
+                    `[WEBSOCKET] Generating audio for chunk ${i + 1}/${
+                        sentences.length
+                    }: "${sentence}"`
+                );
+            }
+
+            const audio = await elevenlabs.textToSpeech.convert(
+                "JBFqnCBsd6RMkjVDRZzb", // voice_id
+                {
+                    text: sentence,
+                    modelId: "eleven_flash_v2_5",
+                    outputFormat: "mp3_44100_128",
+                }
+            );
+
+            // Collect audio chunks from the stream
+            const chunks: Buffer[] = [];
+            for await (const chunk of audio) {
+                chunks.push(Buffer.from(chunk));
+            }
+            const audioBuffer = Buffer.concat(chunks);
+
+            if (logger) {
+                logger.info(
+                    `[WEBSOCKET] Sending audio chunk ${i + 1}/${
+                        sentences.length
+                    }: ${audioBuffer.length} bytes`
+                );
+            }
+
+            // Send audio chunk with metadata
+            ws.send(
+                JSON.stringify({
+                    type: "audio_chunk_meta",
+                    chunkIndex: i,
+                    totalChunks: sentences.length,
+                    text: sentence,
+                })
+            );
+
+            // Send actual audio data
+            ws.send(audioBuffer);
+        }
+
+        // Send completion signal
+        ws.send(
+            JSON.stringify({
+                type: "audio_stream_end",
+            })
+        );
+
+        if (logger) {
+            logger.info(`[WEBSOCKET] Audio streaming complete`);
+        }
     } catch (error) {
         if (logger) {
             logger.error(
                 `[WEBSOCKET] Error generating audio: ${error.message}`
             );
         }
-        ws.send(JSON.stringify({ error: "Failed to generate audio" }));
+        ws.send(
+            JSON.stringify({
+                type: "error",
+                error: "Failed to generate audio",
+            })
+        );
     }
 }
 
@@ -99,13 +166,12 @@ async function handleWebSocketMessage(
     logger: any,
     cartId: string
 ) {
-    if (data.action === WebSocketAction.PLAY && data.text) {
-        logger.info(`[WEBSOCKET JOB] Playing message: ${data.text}`);
-        await streamAudioToWebSocket(data.text, ws, logger);
-    } else if (data.type === "audio_chunk" && data.data) {
+    if (data.type === "audio_chunk" && data.data) {
         console.time("transcribe audio");
         const transcription = await transcribeAudio(data.data, logger);
         console.timeEnd("transcribe audio");
+
+        ws.send(JSON.stringify({ transcription }));
 
         logger.info(`[WEBSOCKET JOB] Transcription: ${transcription}`);
 
@@ -113,24 +179,59 @@ async function handleWebSocketMessage(
         const response = await agent.generate([
             {
                 role: "user",
-                content: `Cart ID: ${cartId}. Customer says: "${transcription}"`,
+                content: `Cart ID: ${cartId}. Customer says: "${transcription}". Return response as JSON with: "text" (your response to speak) and "uiActions" (optional UI updates like updateCart).`,
             },
         ]);
         console.timeEnd("generate response");
-        logger.info(`[WEBSOCKET JOB] Response: ${response.text}`);
 
-        console.time("stream audio");
-        await streamAudioToWebSocket(response.text, ws, logger);
-        console.timeEnd("stream audio");
+        logger.info(`[WEBSOCKET JOB] Raw Response: ${response.text}`);
+
+        try {
+            // Parse the agent response as JSON
+            const cleanedResponse = response.text
+                .replace(/```json\n?/g, "")
+                .replace(/```\n?/g, "")
+                .trim();
+
+            const agentResponse = JSON.parse(cleanedResponse);
+
+            logger.info(
+                `[WEBSOCKET JOB] Parsed Response: ${JSON.stringify(
+                    agentResponse
+                )}`
+            );
+
+            // Send JSON response to frontend
+            ws.send(
+                JSON.stringify({
+                    type: "agent_response",
+                    data: agentResponse,
+                    sessionId: data.sessionId,
+                })
+            );
+
+            // Stream audio from the text field
+            if (agentResponse.text) {
+                console.time("stream audio");
+                await streamAudioToWebSocket(agentResponse.text, ws, logger);
+                console.timeEnd("stream audio");
+            }
+        } catch (error) {
+            logger.error(
+                `[WEBSOCKET JOB] Failed to parse agent response: ${error.message}`
+            );
+
+            // Fallback: treat entire response as text
+            console.time("stream audio");
+            await streamAudioToWebSocket(response.text, ws, logger);
+            console.timeEnd("stream audio");
+        }
     }
 
     // TODO: Add other actions here
 }
 
 export default async function websocketJob(container: MedusaContainer) {
-    const { cart } = await createCartImpl();
-    const cartId = cart.id;
-
     const logger = container.resolve("logger");
 
     const port = parseInt(process.env.WEBSOCKET_PORT || "8080", 10);
@@ -141,8 +242,17 @@ export default async function websocketJob(container: MedusaContainer) {
         logger.info(`[WEBSOCKET JOB] WebSocket server started on port ${port}`);
     });
 
-    wss.on("connection", (ws) => {
+    wss.on("connection", async (ws) => {
         logger.info("[WEBSOCKET JOB] New client connected");
+
+        const { cart } = await createCartImpl();
+        const cartId = cart.id;
+
+        ws.send(
+            JSON.stringify({
+                cartId: cartId,
+            })
+        );
 
         ws.on("message", async (message) => {
             logger.info(`[WEBSOCKET JOB] Received`);

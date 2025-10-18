@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { VoiceStatus, Message, CustomizationRequest } from 'types/voice';
 import { Cart } from 'types/cart';
+import { HttpTypes } from "@medusajs/types"
 
 interface VoiceState {
   // Session
@@ -11,6 +12,9 @@ interface VoiceState {
 
   // Conversation
   transcript: Message[];
+
+  // Products (all products including modifier groups)
+  allProducts: HttpTypes.StoreProduct[];
 
   // Cart
   cart: Cart | null;
@@ -30,6 +34,7 @@ interface VoiceState {
   setError: (error: string | null) => void;
   addMessage: (message: Omit<Message, 'id'>) => void;
   clearTranscript: () => void;
+  setAllProducts: (products: HttpTypes.StoreProduct[]) => void;
   updateCart: (cart: Cart) => void;
   openCustomization: (data: CustomizationRequest) => void;
   closeCustomization: () => void;
@@ -45,6 +50,7 @@ const initialState = {
   status: 'idle' as VoiceStatus,
   error: null,
   transcript: [],
+  allProducts: [],
   cart: null,
   isCustomizing: false,
   customizationData: null,
@@ -75,6 +81,8 @@ export const useVoiceStore = create<VoiceState>((set, get) => ({
     })),
 
   clearTranscript: () => set({ transcript: [] }),
+
+  setAllProducts: (products) => set({ allProducts: products }),
 
   updateCart: (cart) => set({ cart }),
 

@@ -55,19 +55,66 @@ export function useVoiceSession({
       }
     })
 
-    // Handle binary audio data (streamed from backend)
-    wsClient.current.on("audio_binary", async (msg: any) => {
-      try {
-        console.log("[Voice Session] Playing streamed audio")
-        setStatus("speaking")
+    // Handle audio stream start
+    wsClient.current.on("audio_stream_start", (msg: any) => {
+      console.log(
+        `[Voice Session] Audio stream starting (${msg.totalChunks} chunks)`
+      )
+      setStatus("speaking")
+      audioPlayer.current?.clearQueue() // Clear any previous audio
+    })
 
-        // Play the audio buffer directly (already ArrayBuffer)
-        await audioPlayer.current?.play(msg.data)
-        setStatus("listening")
+    // Handle audio chunk metadata
+    wsClient.current.on("audio_chunk_meta", (msg: any) => {
+      console.log(
+        `[Voice Session] Audio chunk ${msg.chunkIndex + 1}/${
+          msg.totalChunks
+        }: "${msg.text}"`
+      )
+    })
+
+    // Handle binary audio chunk data
+    wsClient.current.on("audio_chunk_binary", async (msg: any) => {
+      try {
+        console.log(
+          `[Voice Session] Queueing audio chunk (${msg.data.byteLength} bytes)`
+        )
+        // Queue the audio chunk for sequential playback
+        await audioPlayer.current?.queueAudio(msg.data)
       } catch (error) {
-        console.error("Failed to play streamed audio:", error)
+        console.error("Failed to queue audio chunk:", error)
         setError("Failed to play audio response")
         setStatus("error")
+      }
+    })
+
+    // Handle audio stream end
+    wsClient.current.on("audio_stream_end", () => {
+      console.log("[Voice Session] Audio stream complete")
+      setStatus("listening")
+    })
+
+    // Handle agent response with UI actions
+    wsClient.current.on("agent_response", (msg) => {
+      if (msg.type === "agent_response") {
+
+        // Handle UI actions
+        if (msg.data.uiActions?.updateCart) {
+          console.log(
+            "[Voice Session] Cart update requested:",
+            msg.data.uiActions.updateCart
+          )
+          // The cart will be updated by the backend, we just log it here
+          // You can add additional UI feedback here if needed
+        }
+
+        // Add the agent's text response to transcript
+        // Note: The user text was already added via transcription
+        addMessage({
+          userText: "", // User text is shown separately via transcription
+          assistantText: msg.data.text,
+          timestamp: Date.now(),
+        })
       }
     })
 
