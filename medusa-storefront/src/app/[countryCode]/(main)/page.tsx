@@ -1,14 +1,13 @@
 import { Metadata } from "next"
-
-import FeaturedProducts from "@modules/home/components/featured-products"
-import Hero from "@modules/home/components/hero"
-import { listCollections } from "@lib/data/collections"
-import { getRegion } from "@lib/data/regions"
+import { getProductsByCategory } from "@lib/data/voice-products"
+import { VoiceController } from "@modules/voice/components/voice-controller"
+import { VoiceTranscript } from "@modules/voice/components/voice-transcript"
+import { ProductGrid } from "@modules/voice/components/product-grid"
+import { DynamicCart } from "@modules/voice/components/dynamic-cart"
 
 export const metadata: Metadata = {
-  title: "Medusa Next.js Starter Template",
-  description:
-    "A performant frontend ecommerce starter template with Next.js 15 and Medusa.",
+  title: "Voice Order - Restaurant",
+  description: "Order food using your voice",
 }
 
 export default async function Home(props: {
@@ -18,24 +17,35 @@ export default async function Home(props: {
 
   const { countryCode } = params
 
-  const region = await getRegion(countryCode)
-
-  const { collections } = await listCollections({
-    fields: "id, handle, title",
-  })
-
-  if (!collections || !region) {
-    return null
-  }
+  // Fetch products grouped by category
+  const categories = await getProductsByCategory(countryCode)
 
   return (
-    <>
-      <Hero />
-      <div className="py-12">
-        <ul className="flex flex-col gap-x-6">
-          <FeaturedProducts collections={collections} region={region} />
-        </ul>
-      </div>
-    </>
+    <div className="min-h-screen bg-gray-50">
+      {/* Voice Controller (Fixed Top Right) */}
+      <VoiceController wsUrl={process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:9000/voice"} />
+
+      {/* Voice Transcript (Fixed Bottom Left) */}
+      <VoiceTranscript />
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 py-8">
+        {/* Page Header */}
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">
+            Voice Order
+          </h1>
+          <p className="text-gray-600">
+            Click &quot;Start Voice Order&quot; and tell us what you&apos;d like to eat!
+          </p>
+        </div>
+
+        {/* Product Grid */}
+        <ProductGrid categories={categories} />
+      </main>
+
+      {/* Dynamic Cart (Fixed Bottom) */}
+      <DynamicCart />
+    </div>
   )
 }

@@ -1,0 +1,216 @@
+import { useEffect, useRef, useCallback } from 'react';
+import { useVoiceStore } from '../store/voice-store';
+import { VoiceWebSocketClient, generateSessionId } from '../websocket/client';
+import { AudioRecorder } from '../audio/recorder';
+import { AudioPlayer } from '../audio/player';
+
+interface UseVoiceSessionOptions {
+  wsUrl: string;
+  autoConnect?: boolean;
+  onError?: (error: Error) => void;
+}
+
+export function useVoiceSession({
+  wsUrl,
+  autoConnect = false,
+  onError,
+}: UseVoiceSessionOptions) {
+  const wsClient = useRef<VoiceWebSocketClient | null>(null);
+  const audioRecorder = useRef<AudioRecorder | null>(null);
+  const audioPlayer = useRef<AudioPlayer | null>(null);
+
+  const {
+    sessionId,
+    setSessionId,
+    setConnected,
+    setStatus,
+    setError,
+    addMessage,
+    updateCart,
+    openCustomization,
+    highlightProduct,
+  } = useVoiceStore();
+
+  // Initialize WebSocket client
+  useEffect(() => {
+    if (!sessionId) {
+      setSessionId(generateSessionId());
+      return;
+    }
+
+    // Create WebSocket client
+    wsClient.current = new VoiceWebSocketClient(wsUrl, sessionId);
+
+    // Setup message handlers
+    wsClient.current.on('audio_response', async (msg) => {
+      if (msg.type === 'audio_response') {
+        try {
+          setStatus('speaking');
+          await audioPlayer.current?.play(msg.audio);
+          setStatus('listening');
+        } catch (error) {
+          console.error('Failed to play audio:', error);
+          setError('Failed to play audio response');
+        }
+      }
+    });
+
+    wsClient.current.on('transcript', (msg) => {
+      if (msg.type === 'transcript') {
+        addMessage({
+          userText: msg.userText,
+          assistantText: msg.assistantText,
+          timestamp: msg.timestamp,
+        });
+      }
+    });
+
+    wsClient.current.on('cart_update', (msg) => {
+      if (msg.type === 'cart_update') {
+        updateCart(msg.cart);
+      }
+    });
+
+    wsClient.current.on('customization_request', (msg) => {
+      if (msg.type === 'customization_request') {
+        openCustomization(msg.data);
+      }
+    });
+
+    wsClient.current.on('product_highlight', (msg) => {
+      if (msg.type === 'product_highlight') {
+        highlightProduct(msg.productId);
+        // Auto-clear highlight after 3 seconds
+        setTimeout(() => highlightProduct(null), 3000);
+      }
+    });
+
+    wsClient.current.on('session_status', (msg) => {
+      if (msg.type === 'session_status') {
+        setStatus(msg.status);
+      }
+    });
+
+    wsClient.current.on('error', (msg) => {
+      if (msg.type === 'error') {
+        setError(msg.message);
+        if (onError) {
+          onError(new Error(msg.message));
+        }
+      }
+    });
+
+    // Connect if autoConnect is true
+    if (autoConnect) {
+      connect();
+    }
+
+    // Cleanup
+    return () => {
+      wsClient.current?.disconnect();
+      audioRecorder.current?.stop();
+      audioPlayer.current?.dispose();
+    };
+  }, [sessionId, wsUrl, autoConnect]);
+
+  // Initialize audio components
+  useEffect(() => {
+    audioRecorder.current = new AudioRecorder();
+    audioPlayer.current = new AudioPlayer();
+
+    return () => {
+      audioRecorder.current?.stop();
+      audioPlayer.current?.dispose();
+    };
+  }, []);
+
+  const connect = useCallback(async () => {
+    try {
+      setStatus('connecting');
+      await wsClient.current?.connect();
+      setConnected(true);
+      setStatus('idle');
+      setError(null);
+    } catch (error) {
+      console.error('Failed to connect:', error);
+      setError('Failed to connect to voice service');
+      setStatus('error');
+      if (onError) {
+        onError(error as Error);
+      }
+    }
+  }, [setConnected, setStatus, setError, onError]);
+
+  const disconnect = useCallback(() => {
+    wsClient.current?.disconnect();
+    setConnected(false);
+    setStatus('idle');
+  }, [setConnected, setStatus]);
+
+  const startListening = useCallback(async () => {
+    try {
+      if (!wsClient.current?.isConnected()) {
+        await connect();
+      }
+
+      await audioRecorder.current?.start(
+        (chunk) => {
+          wsClient.current?.sendAudioChunk(chunk);
+        },
+        (error) => {
+          console.error('Audio recording error:', error);
+          setError('Microphone error: ' + error.message);
+          setStatus('error');
+        }
+      );
+
+      setStatus('listening');
+    } catch (error) {
+      console.error('Failed to start listening:', error);
+      setError('Failed to access microphone');
+      setStatus('error');
+      if (onError) {
+        onError(error as Error);
+      }
+    }
+  }, [connect, setStatus, setError, onError]);
+
+  const stopListening = useCallback(() => {
+    audioRecorder.current?.stop();
+    setStatus('idle');
+  }, [setStatus]);
+
+  const sendTextCommand = useCallback(
+    (text: string) => {
+      if (wsClient.current?.isConnected()) {
+        wsClient.current.sendTextCommand(text);
+        setStatus('processing');
+      } else {
+        console.warn('WebSocket not connected');
+      }
+    },
+    [setStatus]
+  );
+
+  const sendModifierSelection = useCallback(
+    (modifierId: string, variantId: string) => {
+      if (wsClient.current?.isConnected()) {
+        wsClient.current.sendModifierSelection(modifierId, variantId);
+      } else {
+        console.warn('WebSocket not connected');
+      }
+    },
+    []
+  );
+
+  return {
+    connect,
+    disconnect,
+    startListening,
+    stopListening,
+    sendTextCommand,
+    sendModifierSelection,
+    isRecording: audioRecorder.current?.isRecording() ?? false,
+    isPlaying: audioPlayer.current?.getIsPlaying() ?? false,
+  };
+}
