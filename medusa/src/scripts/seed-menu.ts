@@ -11,7 +11,6 @@ export default async function seedDemoData({ container }: ExecArgs) {
 
   await pgConnection.raw("DELETE FROM product");
   await pgConnection.raw("DELETE FROM product_category");
-  await pgConnection.raw("DELETE FROM product_variant");
 
   const [burgersCategory, friesCategory, drinksCategory] =
     await productModule.createProductCategories([

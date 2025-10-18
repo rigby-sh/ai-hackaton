@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { embedMany } from "ai";
 import { PgVector } from "@mastra/pg";
 import { MDocument } from "@mastra/rag";
@@ -5,9 +6,11 @@ import {
   fetchAllProducts,
   prepareProductsForEmbedding,
 } from "../utils/medusa-client";
-import "dotenv/config";
-
 import { openai } from "../utils/openai";
+
+export const pgVector = new PgVector({
+  connectionString: process.env.POSTGRES_CONNECTION_STRING!,
+});
 
 const MEDUSA_URL = process.env.MEDUSA_BACKEND_URL || "http://localhost:9000";
 const POSTGRES_CONNECTION_STRING = process.env.POSTGRES_CONNECTION_STRING;
@@ -19,6 +22,11 @@ export async function setupProductRAG() {
       "POSTGRES_CONNECTION_STRING environment variable is required"
     );
   }
+
+  await pgVector.createIndex({
+    indexName: INDEX_NAME,
+    dimension: 1536,
+  });
 
   console.log("🔄 Fetching products from Medusa...");
   const products = await fetchAllProducts(MEDUSA_URL);
@@ -66,10 +74,6 @@ export async function setupProductRAG() {
   console.log(`✅ Generated ${embeddings.length} embeddings`);
 
   console.log("💾 Storing embeddings in PostgreSQL...");
-  const pgVector = new PgVector({
-    connectionString: POSTGRES_CONNECTION_STRING,
-  });
-
   // Prepare vectors with metadata
   const vectors = embeddings.map((embedding, index) => ({
     id: `${allMetadata[index].productId}_${index}`,

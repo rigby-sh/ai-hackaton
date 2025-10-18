@@ -2,6 +2,7 @@ import { Mastra } from "@mastra/core/mastra";
 import { PinoLogger } from "@mastra/loggers";
 import { LibSQLStore } from "@mastra/libsql";
 import { salesAgent } from "./agents/sales-agent";
+import { pgVector } from "./rag/setup-product-rag";
 
 export const mastra = new Mastra({
   agents: {
@@ -23,4 +24,5 @@ export const mastra = new Mastra({
     // Enables DefaultExporter and CloudExporter for AI tracing
     default: { enabled: true },
   },
+  vectors: { pgVector },
 });
