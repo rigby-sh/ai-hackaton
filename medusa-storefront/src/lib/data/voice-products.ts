@@ -6,6 +6,54 @@ import { getCacheOptions, getAuthHeaders } from "./cookies"
 import { getRegion } from "./regions"
 
 /**
+ * Fetch ALL products including modifier groups
+ */
+export const getAllProductsIncludingModifiers = async (countryCode: string) => {
+  const region = await getRegion(countryCode)
+
+  if (!region) {
+    return []
+  }
+
+  const headers = {
+    ...(await getAuthHeaders()),
+  }
+
+  const next = {
+    ...(await getCacheOptions("products")),
+  }
+
+  // Fetch ALL products including modifier groups
+  const productsResponse = await sdk.client.fetch<{ products: HttpTypes.StoreProduct[]; count: number }>(
+    "/store/products",
+    {
+      query: {
+        fields: "*variants.calculated_price,*variants.metadata,*thumbnail,*metadata",
+        limit: 100,
+        region_id: region.id,
+      },
+      headers,
+      next,
+      cache: "force-cache",
+    }
+  )
+
+  return productsResponse.products
+}
+
+/**
+ * Fetch all products as a flat list for voice ordering (excludes modifier groups)
+ */
+export const getAllProducts = async (countryCode: string) => {
+  const allProducts = await getAllProductsIncludingModifiers(countryCode)
+
+  // Filter out modifier groups and return flat list
+  return allProducts.filter(
+    (product) => !product.metadata?.is_modifier_group
+  )
+}
+
+/**
  * Fetch products grouped by category for voice ordering
  */
 export const getProductsByCategory = async (countryCode: string) => {
@@ -87,6 +135,46 @@ export const getProductsByCategory = async (countryCode: string) => {
     .filter((category) => category.products.length > 0)
 
   return categoriesWithProducts
+}
+
+/**
+ * Fetch modifier group products by their IDs
+ */
+export const getModifierGroups = async (modifierGroupIds: string[], countryCode: string) => {
+  const region = await getRegion(countryCode)
+
+  if (!region) {
+    return []
+  }
+
+  const headers = {
+    ...(await getAuthHeaders()),
+  }
+
+  const next = {
+    ...(await getCacheOptions("products")),
+  }
+
+  // Fetch products by IDs
+  const productsResponse = await sdk.client.fetch<{ products: HttpTypes.StoreProduct[]; count: number }>(
+    "/store/products",
+    {
+      query: {
+        id: modifierGroupIds,
+        fields: "*variants.calculated_price,*variants.prices,*variants.metadata,*metadata",
+        limit: 100,
+        region_id: region.id,
+      },
+      headers,
+      next,
+      cache: "force-cache",
+    }
+  )
+
+  // Filter and return only modifier groups
+  return productsResponse.products.filter(
+    (product) => product.metadata?.is_modifier_group === true
+  )
 }
 
 /**

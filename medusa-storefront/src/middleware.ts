@@ -34,12 +34,11 @@ async function getRegionMap(cacheId: string) {
       },
       cache: "force-cache",
     }).then(async (response) => {
-      const json = await response.json()
-
       if (!response.ok) {
-        throw new Error(json.message)
+        throw new Error(`Failed to fetch regions: ${response.status} ${response.statusText}`)
       }
 
+      const json = await response.json()
       return json
     })
 

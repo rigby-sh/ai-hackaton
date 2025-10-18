@@ -26,11 +26,6 @@ export default async function PageLayout(props: { children: React.ReactNode }) {
 
   return (
     <>
-      <Nav />
-      {customer && cart && (
-        <CartMismatchBanner customer={customer} cart={cart} />
-      )}
-
       {cart && (
         <FreeShippingPriceNudge
           variant="popup"
@@ -39,7 +34,6 @@ export default async function PageLayout(props: { children: React.ReactNode }) {
         />
       )}
       {props.children}
-      <Footer />
     </>
   )
 }

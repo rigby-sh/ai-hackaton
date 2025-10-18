@@ -58,7 +58,6 @@ export function useVoiceSession({
     // Handle binary audio data (streamed from backend)
     wsClient.current.on("audio_binary", async (msg: any) => {
       try {
-        console.log("[Voice Session] Playing streamed audio")
         setStatus("speaking")
 
         // Play the audio buffer directly (already ArrayBuffer)
@@ -74,7 +73,6 @@ export function useVoiceSession({
     // Handle agent response with UI actions
     wsClient.current.on("agent_response", (msg) => {
       if (msg.type === "agent_response") {
-        console.log("[Voice Session] Agent response:", msg.data)
 
         // Handle UI actions
         if (msg.data.uiActions?.updateCart) {
