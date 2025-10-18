@@ -26,32 +26,28 @@ export default async function Home(props: {
 
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-kiosk-dark flex flex-col">
       {/* Initialize products in store */}
       <ProductsInitializer allProducts={allProducts} />
 
-      {/* Voice Controller (Fixed Top Right) */}
+      {/* Voice Controller (Floating Center Bottom) */}
       <VoiceController
         wsUrl={process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8080"}
+        autoConnect={true}
       />
 
-      {/* Voice Transcript (Fixed Bottom Left) */}
-      <VoiceTranscript />
+      {/* Main Split Layout */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Left: Conversation Panel (1/4) */}
+        <aside className="w-1/4 min-w-[320px] border-r-2 border-gold-500/30">
+          <VoiceTranscript />
+        </aside>
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 py-8">
-        {/* Page Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">Voice Order</h1>
-          <p className="text-gray-600">
-            Click &quot;Start Voice Order&quot; and tell us what you&apos;d like
-            to eat!
-          </p>
-        </div>
-
-        {/* Product Grid */}
-        <ProductGrid products={products} />
-      </main>
+        {/* Right: Product Grid (3/4) */}
+        <main className="flex-1 overflow-y-auto pb-64 px-8 py-12">
+          <ProductGrid products={products} />
+        </main>
+      </div>
 
       {/* Dynamic Cart (Fixed Bottom) */}
       <DynamicCart />
