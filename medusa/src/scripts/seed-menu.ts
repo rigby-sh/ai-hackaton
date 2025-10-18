@@ -8,6 +8,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
       products: [
         {
           title: "Classic Burger",
+          status: "published",
           options: [{ title: "Size", values: ["Single", "Double", "Triple"] }],
           thumbnail:
             "https://images.unsplash.com/photo-1654878910519-b6117fbd5a41?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2284",
@@ -58,6 +59,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         },
         {
           title: "Cheese Burger",
+          status: "published",
           options: [{ title: "Size", values: ["Single", "Double", "Triple"] }],
           thumbnail:
             "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1899",
@@ -108,6 +110,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         },
         {
           title: "Veggie Burger",
+          status: "published",
           options: [{ title: "Size", values: ["Single", "Double", "Triple"] }],
           metadata: {
             is_modifier_group: false,
@@ -158,6 +161,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         },
         {
           title: "Fries",
+          status: "published",
           options: [{ title: "Size", values: ["Small", "Medium", "Large"] }],
           metadata: {
             is_modifier_group: false,
@@ -193,6 +197,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         },
         {
           title: "Drink",
+          status: "published",
           options: [{ title: "Size", values: ["Small", "Medium", "Large"] }],
           thumbnail:
             "https://images.unsplash.com/photo-1563774329-13e1dcf020e5?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1335",
@@ -236,6 +241,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           id: "mg_remove_ingredient",
           title: "Remove Ingredient",
+          status: "published",
           options: [{ title: "Option", values: ["default"] }],
           metadata: {
             is_modifier_group: true,
@@ -270,6 +276,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           id: "mg_choose_replacement",
           title: "Choose Replacement",
+          status: "published",
           options: [{ title: "Option", values: ["default"] }],
           metadata: {
             is_modifier_group: true,
@@ -304,6 +311,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           id: "mg_burger_addons",
           title: "Add-ons",
+          status: "published",
           options: [{ title: "Option", values: ["default"] }],
           metadata: {
             is_modifier_group: true,
@@ -346,6 +354,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           id: "mg_sauces",
           title: "Sauces",
+          status: "published",
           options: [{ title: "Option", values: ["default"] }],
           metadata: {
             is_modifier_group: true,
@@ -380,6 +389,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           id: "mg_meal_upgrade",
           title: "Make it a Meal",
+          status: "published",
           options: [{ title: "Option", values: ["default"] }],
           metadata: {
             is_modifier_group: true,
@@ -406,6 +416,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           id: "mg_fries_size",
           title: "Fries Size",
+          status: "published",
           options: [{ title: "Option", values: ["default"] }],
           metadata: {
             is_modifier_group: true,
@@ -440,6 +451,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           id: "mg_drink_size",
           title: "Drink Size",
+          status: "published",
           options: [{ title: "Option", values: ["default"] }],
           metadata: {
             is_modifier_group: true,
@@ -474,6 +486,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           id: "mg_ice_level",
           title: "Ice Level",
+          status: "published",
           options: [{ title: "Option", values: ["default"] }],
           metadata: {
             is_modifier_group: true,
