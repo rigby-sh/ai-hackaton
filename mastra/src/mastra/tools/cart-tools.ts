@@ -1,0 +1,270 @@
+import { createTool } from "@mastra/core/tools";
+import { z } from "zod";
+
+const MEDUSA_URL = process.env.MEDUSA_BACKEND_URL || "http://localhost:9000";
+const publishableKey = process.env.MEDUSA_PUBLISHABLE_KEY;
+
+if (!publishableKey) {
+  throw new Error("MEDUSA_PUBLISHABLE_KEY environment variable is required");
+}
+
+const headers = {
+  "Content-Type": "application/json",
+  "x-publishable-api-key": publishableKey,
+};
+
+interface CartLineItem {
+  id: string;
+  title: string;
+  variant_id: string;
+  quantity: number;
+  unit_price: number;
+  total: number;
+}
+
+interface Cart {
+  id: string;
+  items: CartLineItem[];
+  total: number;
+  subtotal: number;
+  region_id: string;
+}
+
+// Tool to get current cart contents
+export const getCartTool = createTool({
+  id: "get-cart",
+  description:
+    "Get the current cart contents including all items, quantities, and prices",
+  inputSchema: z.object({
+    cartId: z.string().describe("The cart ID"),
+  }),
+  outputSchema: z.object({
+    cart: z.object({
+      id: z.string(),
+      items: z.array(
+        z.object({
+          id: z.string(),
+          title: z.string(),
+          variant_id: z.string(),
+          quantity: z.number(),
+          unit_price: z.number(),
+          total: z.number(),
+        })
+      ),
+      total: z.number(),
+      subtotal: z.number(),
+    }),
+  }),
+  execute: async ({ context }) => {
+    const response = await fetch(
+      `${MEDUSA_URL}/store/carts/${context.cartId}`,
+      {
+        headers,
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch cart: ${response.statusText}`);
+    }
+
+    const data = (await response.json()) as { cart: Cart };
+    return { cart: data.cart };
+  },
+});
+
+// Tool to add item to cart
+export const addToCartTool = createTool({
+  id: "add-to-cart",
+  description: "Add a product variant to the cart with specified quantity",
+  inputSchema: z.object({
+    cartId: z.string().describe("The cart ID"),
+    variantId: z.string().describe("The product variant ID to add"),
+    quantity: z.number().default(1).describe("Quantity to add (default: 1)"),
+    parentLineItemId: z
+      .string()
+      .nullable()
+      .optional()
+      .describe(
+        "The parent line item ID. If the product is a modifier group, this is the line item ID of the parent product or parent modiifer group."
+      ),
+  }),
+  outputSchema: z.object({
+    success: z.boolean(),
+    cart: z.object({
+      id: z.string(),
+      items: z.array(
+        z.object({
+          id: z.string(),
+          title: z.string(),
+          variant_id: z.string(),
+          quantity: z.number(),
+          unit_price: z.number(),
+          total: z.number(),
+        })
+      ),
+      total: z.number(),
+      subtotal: z.number(),
+    }),
+    message: z.string(),
+  }),
+  execute: async ({ context }) => {
+    const response = await fetch(`${MEDUSA_URL}/store/v2/cart/line-items`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        variant_id: context.variantId,
+        quantity: context.quantity,
+        parent_line_item_id: context.parentLineItemId,
+      }),
+    });
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(`Failed to add to cart: ${error}`);
+    }
+
+    const data = await response.json();
+    return {
+      success: true,
+      cart: data.cart,
+      message: `Added ${context.quantity} item(s) to cart`,
+    };
+  },
+});
+
+// Tool to update cart item quantity
+export const updateCartItemTool = createTool({
+  id: "update-cart-item",
+  description: "Update the quantity of an item in the cart",
+  inputSchema: z.object({
+    cartId: z.string().describe("The cart ID"),
+    lineItemId: z.string().describe("The line item ID to update"),
+    quantity: z.number().describe("New quantity (0 to remove)"),
+  }),
+  outputSchema: z.object({
+    success: z.boolean(),
+    cart: z.object({
+      id: z.string(),
+      items: z.array(
+        z.object({
+          id: z.string(),
+          title: z.string(),
+          variant_id: z.string(),
+          quantity: z.number(),
+          unit_price: z.number(),
+          total: z.number(),
+        })
+      ),
+      total: z.number(),
+      subtotal: z.number(),
+    }),
+    message: z.string(),
+  }),
+  execute: async ({ context }) => {
+    const response = await fetch(
+      `${MEDUSA_URL}/store/carts/line-items/${context.lineItemId}`,
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          quantity: context.quantity,
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(`Failed to update cart item: ${error}`);
+    }
+
+    const data = await response.json();
+    return {
+      success: true,
+      cart: data.cart,
+      message: `Updated item quantity to ${context.quantity}`,
+    };
+  },
+});
+
+// Tool to remove item from cart
+export const removeFromCartTool = createTool({
+  id: "remove-from-cart",
+  description: "Remove an item from the cart completely",
+  inputSchema: z.object({
+    cartId: z.string().describe("The cart ID"),
+    lineItemId: z.string().describe("The line item ID to remove"),
+  }),
+  outputSchema: z.object({
+    success: z.boolean(),
+    cart: z.object({
+      id: z.string(),
+      items: z.array(
+        z.object({
+          id: z.string(),
+          title: z.string(),
+          variant_id: z.string(),
+          quantity: z.number(),
+          unit_price: z.number(),
+          total: z.number(),
+        })
+      ),
+      total: z.number(),
+      subtotal: z.number(),
+    }),
+    message: z.string(),
+  }),
+  execute: async ({ context }) => {
+    const response = await fetch(
+      `${MEDUSA_URL}/store/v2/cart/line-items/${context.lineItemId}`,
+      {
+        method: "DELETE",
+        headers,
+      }
+    );
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(`Failed to remove from cart: ${error}`);
+    }
+
+    const data = await response.json();
+    return {
+      success: true,
+      cart: data.cart,
+      message: "Item removed from cart",
+    };
+  },
+});
+
+// Tool to create a new cart
+export const createCartTool = createTool({
+  id: "create-cart",
+  description: "Create a new shopping cart",
+  inputSchema: z.object({
+    region_id: z.string().optional().describe("Region ID for the cart"),
+  }),
+  outputSchema: z.object({
+    cart: z.object({
+      id: z.string(),
+      items: z.array(z.any()),
+      total: z.number(),
+      subtotal: z.number(),
+    }),
+  }),
+  execute: async ({ context }) => {
+    const response = await fetch(`${MEDUSA_URL}/store/carts`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        region_id: context.region_id,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to create cart: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return { cart: data.cart };
+  },
+});

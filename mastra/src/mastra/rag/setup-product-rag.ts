@@ -2,7 +2,10 @@ import { embedMany } from "ai";
 import { anthropic } from "@ai-sdk/anthropic";
 import { PgVector } from "@mastra/pg";
 import { MDocument } from "@mastra/rag";
-import { fetchAllProducts, prepareProductsForEmbedding } from "../utils/medusa-client";
+import {
+  fetchAllProducts,
+  prepareProductsForEmbedding,
+} from "../utils/medusa-client";
 
 const MEDUSA_URL = process.env.MEDUSA_BACKEND_URL || "http://localhost:9000";
 const POSTGRES_CONNECTION_STRING = process.env.POSTGRES_CONNECTION_STRING;
@@ -10,7 +13,9 @@ const INDEX_NAME = "mcdrive_products";
 
 export async function setupProductRAG() {
   if (!POSTGRES_CONNECTION_STRING) {
-    throw new Error("POSTGRES_CONNECTION_STRING environment variable is required");
+    throw new Error(
+      "POSTGRES_CONNECTION_STRING environment variable is required"
+    );
   }
 
   console.log("🔄 Fetching products from Medusa...");
@@ -22,7 +27,7 @@ export async function setupProductRAG() {
 
   // Create chunks for each product
   const allChunks = [];
-  const allMetadata = [];
+  const allMetadata: any[] = [];
 
   for (const doc of productDocs) {
     // Create a document from the product text
@@ -72,7 +77,7 @@ export async function setupProductRAG() {
 
   await pgVector.upsert({
     indexName: INDEX_NAME,
-    vectors,
+    vectors: vectors.map((v) => v.values),
   });
 
   console.log("✅ Product RAG setup complete!");
@@ -97,4 +102,3 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       process.exit(1);
     });
 }
-

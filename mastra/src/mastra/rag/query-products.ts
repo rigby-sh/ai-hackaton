@@ -21,7 +21,9 @@ export async function queryProducts(
   filterByCategory?: string
 ): Promise<ProductSearchResult[]> {
   if (!POSTGRES_CONNECTION_STRING) {
-    throw new Error("POSTGRES_CONNECTION_STRING environment variable is required");
+    throw new Error(
+      "POSTGRES_CONNECTION_STRING environment variable is required"
+    );
   }
 
   // Generate embedding for the query
@@ -49,12 +51,15 @@ export async function queryProducts(
     category: result.metadata.category,
     isModifierGroup: result.metadata.isModifierGroup,
     similarity: result.score,
-    text: result.text || '',
+    text: result.text || "",
     metadata: result.metadata,
   }));
 }
 
-export async function getProductsByCategory(category: string, limit: number = 10): Promise<ProductSearchResult[]> {
+export async function getProductsByCategory(
+  category: string,
+  limit: number = 10
+): Promise<ProductSearchResult[]> {
   return queryProducts(`products in ${category} category`, limit, category);
 }
 
@@ -72,4 +77,3 @@ export async function findSimilarProducts(
 ): Promise<ProductSearchResult[]> {
   return queryProducts(`products similar to ${productName}`, topK);
 }
-
