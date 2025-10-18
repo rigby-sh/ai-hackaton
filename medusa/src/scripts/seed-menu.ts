@@ -1,13 +1,39 @@
 import { ExecArgs } from "@medusajs/framework/types";
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils";
 import { createProductsWorkflow } from "@medusajs/medusa/core-flows";
 
 // npx medusa exec src/scripts/seed-menu.ts
 export default async function seedDemoData({ container }: ExecArgs) {
+  const productModule = container.resolve(Modules.PRODUCT);
+  const pgConnection = container.resolve(
+    ContainerRegistrationKeys.PG_CONNECTION
+  );
+
+  await pgConnection.raw("DELETE FROM product");
+  await pgConnection.raw("DELETE FROM product_category");
+
+  const [burgersCategory, friesCategory, drinksCategory] =
+    await productModule.createProductCategories([
+      {
+        name: "Burgers",
+        is_active: true,
+      },
+      {
+        name: "Fries",
+        is_active: true,
+      },
+      {
+        name: "Drinks",
+        is_active: true,
+      },
+    ]);
+
   await createProductsWorkflow(container).run({
     input: {
       products: [
         {
           title: "Classic Burger",
+          category_ids: [burgersCategory.id],
           status: "published",
           options: [{ title: "Size", values: ["Single", "Double", "Triple"] }],
           thumbnail:
@@ -59,6 +85,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         },
         {
           title: "Cheese Burger",
+          category_ids: [burgersCategory.id],
           status: "published",
           options: [{ title: "Size", values: ["Single", "Double", "Triple"] }],
           thumbnail:
@@ -110,6 +137,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         },
         {
           title: "Veggie Burger",
+          category_ids: [burgersCategory.id],
           status: "published",
           options: [{ title: "Size", values: ["Single", "Double", "Triple"] }],
           metadata: {
@@ -161,6 +189,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         },
         {
           title: "Fries",
+          category_ids: [friesCategory.id],
           status: "published",
           options: [{ title: "Size", values: ["Small", "Medium", "Large"] }],
           metadata: {
@@ -197,6 +226,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         },
         {
           title: "Drink",
+          category_ids: [drinksCategory.id],
           status: "published",
           options: [{ title: "Size", values: ["Small", "Medium", "Large"] }],
           thumbnail:
@@ -245,6 +275,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           options: [{ title: "Option", values: ["default"] }],
           metadata: {
             is_modifier_group: true,
+            is_required: false,
           },
           variants: [
             {
@@ -280,6 +311,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           options: [{ title: "Option", values: ["default"] }],
           metadata: {
             is_modifier_group: true,
+            is_required: true,
           },
           variants: [
             {
@@ -315,6 +347,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           options: [{ title: "Option", values: ["default"] }],
           metadata: {
             is_modifier_group: true,
+            is_required: false,
           },
           variants: [
             {
@@ -358,6 +391,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           options: [{ title: "Option", values: ["default"] }],
           metadata: {
             is_modifier_group: true,
+            is_required: false,
           },
           variants: [
             {
@@ -393,6 +427,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           options: [{ title: "Option", values: ["default"] }],
           metadata: {
             is_modifier_group: true,
+            is_required: false,
           },
           variants: [
             {
@@ -420,6 +455,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           options: [{ title: "Option", values: ["default"] }],
           metadata: {
             is_modifier_group: true,
+            is_required: true,
           },
           variants: [
             {
@@ -455,6 +491,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           options: [{ title: "Option", values: ["default"] }],
           metadata: {
             is_modifier_group: true,
+            is_required: true,
           },
           variants: [
             {
@@ -490,6 +527,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           options: [{ title: "Option", values: ["default"] }],
           metadata: {
             is_modifier_group: true,
+            is_required: false,
           },
           variants: [
             {
