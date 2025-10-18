@@ -37,10 +37,14 @@ export function VoiceTranscript() {
         </div>
       </div>
 
-      {/* Messages Container */}
+      {/* Messages Container - Scrollable */}
       <div
         ref={scrollRef}
-        className="flex-1 overflow-y-auto p-6 space-y-4 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-slate-800"
+        className="flex-1 overflow-y-auto overflow-x-hidden p-6 space-y-4 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-slate-800"
+        style={{ 
+          maxHeight: '100%',
+          scrollBehavior: 'smooth'
+        }}
       >
         {transcript.length === 0 ? (
           <motion.div
