@@ -25,6 +25,7 @@ export class VoiceWebSocketClient {
       try {
         const wsUrl = `${this.url}?session=${this.sessionId}`
         this.ws = new WebSocket(wsUrl)
+        this.ws.binaryType = "arraybuffer" // Handle binary data as ArrayBuffer
         this.isIntentionallyClosed = false
 
         this.ws.onopen = () => {
@@ -78,6 +79,26 @@ export class VoiceWebSocketClient {
   }
 
   private handleMessage(event: MessageEvent) {
+    // Check if message is binary (audio data)
+    if (event.data instanceof ArrayBuffer) {
+      const byteLength = event.data.byteLength
+      console.log(
+        `[WebSocket] Received binary audio data (${byteLength} bytes)`
+      )
+
+      // Call handlers registered for audio data
+      const audioHandlers = this.messageHandlers.get("audio_binary") || []
+      audioHandlers.forEach((handler) =>
+        handler({
+          type: "audio_binary",
+          data: event.data,
+          sessionId: this.sessionId,
+        } as any)
+      )
+      return
+    }
+
+    // Handle JSON messages
     try {
       const message: ServerMessage = JSON.parse(event.data)
       console.log("[WebSocket] Received:", message.type)
