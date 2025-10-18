@@ -36,6 +36,9 @@ export type ServerMessage =
   | ProductHighlightMessage
   | SessionStatusMessage
   | AgentResponseMessage
+  | AudioStreamStartMessage
+  | AudioChunkMetaMessage
+  | AudioStreamEndMessage
   | ErrorMessage
 
 export interface AudioResponseMessage {
@@ -94,6 +97,22 @@ export interface AgentResponseMessage {
     }
   }
   sessionId: string
+}
+
+export interface AudioStreamStartMessage {
+  type: "audio_stream_start"
+  totalChunks: number
+}
+
+export interface AudioChunkMetaMessage {
+  type: "audio_chunk_meta"
+  chunkIndex: number
+  totalChunks: number
+  text: string
+}
+
+export interface AudioStreamEndMessage {
+  type: "audio_stream_end"
 }
 
 export interface ErrorMessage {

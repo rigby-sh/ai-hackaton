@@ -19,41 +19,108 @@ export enum WebSocketAction {
     AUDIO_CHUNK = "audio_chunk",
 }
 
+// Split text into sentences for chunked streaming
+function splitIntoSentences(text: string): string[] {
+    // Split on sentence boundaries (., !, ?) but keep punctuation
+    const sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
+    return sentences.map((s) => s.trim()).filter((s) => s.length > 0);
+}
+
 async function streamAudioToWebSocket(
     text: string,
     ws: WebSocket,
     logger?: any
 ): Promise<void> {
     try {
-        const audio = await elevenlabs.textToSpeech.convert(
-            "JBFqnCBsd6RMkjVDRZzb", // voice_id
-            {
-                text: text,
-                modelId: "eleven_multilingual_v2",
-                outputFormat: "mp3_44100_128",
-            }
-        );
-
-        // Collect audio chunks from the stream
-        const chunks: Buffer[] = [];
-        for await (const chunk of audio) {
-            chunks.push(Buffer.from(chunk));
-        }
-        const audioBuffer = Buffer.concat(chunks);
+        // Split text into sentences for faster initial response
+        const sentences = splitIntoSentences(text);
 
         if (logger) {
             logger.info(
-                `[WEBSOCKET] Sending audio buffer of ${audioBuffer.length} bytes`
+                `[WEBSOCKET] Streaming ${sentences.length} audio chunks`
             );
         }
-        ws.send(audioBuffer);
+
+        // Send start signal
+        ws.send(
+            JSON.stringify({
+                type: "audio_stream_start",
+                totalChunks: sentences.length,
+            })
+        );
+
+        // Generate and send audio for each sentence
+        for (let i = 0; i < sentences.length; i++) {
+            const sentence = sentences[i];
+
+            if (logger) {
+                logger.info(
+                    `[WEBSOCKET] Generating audio for chunk ${i + 1}/${
+                        sentences.length
+                    }: "${sentence}"`
+                );
+            }
+
+            const audio = await elevenlabs.textToSpeech.convert(
+                "JBFqnCBsd6RMkjVDRZzb", // voice_id
+                {
+                    text: sentence,
+                    modelId: "eleven_flash_v2_5",
+                    outputFormat: "mp3_44100_128",
+                }
+            );
+
+            // Collect audio chunks from the stream
+            const chunks: Buffer[] = [];
+            for await (const chunk of audio) {
+                chunks.push(Buffer.from(chunk));
+            }
+            const audioBuffer = Buffer.concat(chunks);
+
+            if (logger) {
+                logger.info(
+                    `[WEBSOCKET] Sending audio chunk ${i + 1}/${
+                        sentences.length
+                    }: ${audioBuffer.length} bytes`
+                );
+            }
+
+            // Send audio chunk with metadata
+            ws.send(
+                JSON.stringify({
+                    type: "audio_chunk_meta",
+                    chunkIndex: i,
+                    totalChunks: sentences.length,
+                    text: sentence,
+                })
+            );
+
+            // Send actual audio data
+            ws.send(audioBuffer);
+        }
+
+        // Send completion signal
+        ws.send(
+            JSON.stringify({
+                type: "audio_stream_end",
+            })
+        );
+
+        if (logger) {
+            logger.info(`[WEBSOCKET] Audio streaming complete`);
+        }
     } catch (error) {
         if (logger) {
             logger.error(
                 `[WEBSOCKET] Error generating audio: ${error.message}`
             );
         }
-        ws.send(JSON.stringify({ error: "Failed to generate audio" }));
+        ws.send(
+            JSON.stringify({
+                type: "error",
+                error: "Failed to generate audio",
+            })
+        );
     }
 }
 
