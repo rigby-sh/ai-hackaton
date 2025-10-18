@@ -232,6 +232,23 @@ export const removeFromCartTool = createTool({
   },
 });
 
+export const createCartImpl = async () => {
+  const response = await fetch(`${MEDUSA_URL}/store/carts`, {
+    method: "POST",
+    headers: medusaHeaders,
+    body: JSON.stringify({
+      region_id: regionId,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to create cart: ${response.statusText}`);
+  }
+
+  const data = (await response.json()) as { cart: Cart };
+  return data;
+};
+
 export const createCartTool = createTool({
   id: "create-cart",
   description: "Create a new shopping cart",
@@ -245,36 +262,7 @@ export const createCartTool = createTool({
     }),
   }),
   execute: async () => {
-    const response = await fetch(`${MEDUSA_URL}/store/carts`, {
-      method: "POST",
-      headers: medusaHeaders,
-      body: JSON.stringify({
-        region_id: regionId,
-        email: "hackathon@test.com",
-        shipping_address: {
-          first_name: "John",
-          last_name: "Doe",
-          email: "hackathon@test.com",
-          phone: "1234567890",
-          address_1: "123 Main St",
-          city: "Anytown",
-        },
-        billing_address: {
-          first_name: "John",
-          last_name: "Doe",
-          email: "hackathon@test.com",
-          phone: "1234567890",
-          address_1: "123 Main St",
-          city: "Anytown",
-        },
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Failed to create cart: ${response.statusText}`);
-    }
-
-    const data = await response.json();
-    return { cart: data.cart };
+    const data = await createCartImpl();
+    return data;
   },
 });

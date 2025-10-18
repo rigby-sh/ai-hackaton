@@ -6,6 +6,7 @@
  */
 
 import { mastra } from "../mastra/index";
+import { createCartImpl } from "../mastra/tools/cart-tools";
 
 async function testSalesAgent() {
   console.log("🚀 Testing McDrive Sales Agent\n");
@@ -19,7 +20,8 @@ async function testSalesAgent() {
   }
 
   // Simulate a conversation with cart ID
-  const cartId = "cart_123"; // In production, this comes from your session/cart system
+  const { cart } = await createCartImpl();
+  const cartId = cart.id;
 
   // Example 1: Customer wants a burger
   console.log('📱 Customer: "I want a burger"\n');
@@ -33,12 +35,15 @@ async function testSalesAgent() {
     ]);
 
     console.log("🤖 Agent:", response1.text);
+
     // console.log("\n--- Tools used ---");
     // console.log(JSON.stringify(response1.toolCalls, null, 2));
     console.log("\n");
   } catch (error) {
     console.error("Error:", error);
   }
+
+  return;
 
   // Example 2: Customer accepts recommendation
   console.log('📱 Customer: "Yes, make it a large meal"\n');
