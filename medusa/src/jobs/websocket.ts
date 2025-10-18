@@ -68,7 +68,7 @@ async function streamAudioToWebSocket(
                 {
                     text: sentence,
                     voiceSettings: {
-                        speed: 1.5
+                        speed: 1.2,
                     },
                     modelId: "eleven_flash_v2_5",
                     outputFormat: "mp3_44100_128",
