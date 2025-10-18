@@ -29,6 +29,7 @@ function transformMedusaCart(medusaCart: any): Cart {
     tax_total: medusaCart.tax_total,
     discount_total: medusaCart.discount_total,
     currency_code: medusaCart.currency_code || 'usd',
+    completed_at: medusaCart.completed_at,
   }
 }
 

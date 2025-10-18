@@ -6,6 +6,7 @@ export interface Cart {
   tax_total?: number;
   discount_total?: number;
   currency_code: string;
+  completed_at?: string | null;
 }
 
 export interface CartItem {

@@ -204,6 +204,33 @@ export function useVoiceSession({
     }
   }, [setStatus])
 
+  // Listen for completed cart and auto-reinitialize
+  useEffect(() => {
+    const handleCartCompleted = async () => {
+      console.log('[Voice Session] Cart completed, auto-reinitializing...')
+      try {
+        const newCartId = await wsClient.current?.reinitializeCart()
+        updateCart(null) // Clear local cart state
+        
+        // Fetch new cart data
+        const cart = await refreshCart(newCartId)
+        if (cart) {
+          updateCart(cart)
+          console.log('[Voice Session] New cart initialized after completion')
+        }
+      } catch (error) {
+        console.error('[Voice Session] Failed to auto-reinitialize cart:', error)
+        setError('Failed to create new cart')
+      }
+    }
+
+    window.addEventListener('cart-completed', handleCartCompleted)
+
+    return () => {
+      window.removeEventListener('cart-completed', handleCartCompleted)
+    }
+  }, [updateCart, setError])
+
   const connect = useCallback(async () => {
     try {
       setStatus("connecting")

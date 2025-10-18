@@ -13,10 +13,10 @@ export function CartInitializer() {
 
   useEffect(() => {
     // Note: We don't load cart on initial mount because:
-    // 1. WebSocket connection will clear cart_id cookie
-    // 2. Backend will create new cart when WebSocket connects
-    // 3. Backend will send cart_update with the new cart
-    console.log('[Cart Initializer] Waiting for WebSocket to create new cart...')
+    // 1. WebSocket will reconnect with existing cart_id (cart persists)
+    // 2. If cart is completed (completed_at set), it will auto-reinitialize
+    // 3. Backend will send cart_update with the cart data
+    console.log('[Cart Initializer] Waiting for WebSocket to sync cart...')
     
     // Cart will be populated when backend sends cart_update message
   }, [])

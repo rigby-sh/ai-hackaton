@@ -118,6 +118,18 @@ export const useVoiceStore = create<VoiceState>((set, get) => ({
   setAllProducts: (products) => set({ allProducts: products }),
 
   updateCart: (cart) => {
+    // Check if cart is completed
+    if (cart?.completed_at) {
+      console.log('[Voice Store] Cart is completed, triggering reinitialize')
+      // Trigger cart reinitialization
+      // We'll use a custom event to notify components
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('cart-completed'))
+      }
+      // Don't save this cart - it's already completed
+      return
+    }
+    
     // Save cart_id to cookie for future requests
     if (cart?.id) {
       try {

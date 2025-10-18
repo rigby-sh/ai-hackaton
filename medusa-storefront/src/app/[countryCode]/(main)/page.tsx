@@ -33,18 +33,20 @@ export default async function Home(props: {
       {/* Initialize cart from backend */}
       <CartInitializer />
 
-      {/* Main Scrollable Content */}
-      <main className="flex-1 overflow-y-auto overflow-x-hidden pb-64 pr-[400px] px-8 py-12">
+      {/* Main Scrollable Content - adjust padding */}
+      <main className="flex-1 overflow-y-auto overflow-x-hidden pb-[300px] pr-[400px] px-8 py-12">
         <ProductGrid products={products} />
       </main>
 
-      {/* Fixed Conversation Panel (Right Side) - includes voice control */}
-      <aside className="fixed right-0 top-0 bottom-0 w-[400px] border-l-2 border-gold-500/30 z-40">
-        <VoiceTranscript />
+      {/* Dynamic Cart (Fixed Right Side) - NEW POSITION */}
+      <aside className="fixed right-0 top-0 bottom-0 w-[400px] border-l-2 border-gold-500/30 z-40 overflow-hidden">
+        <DynamicCart />
       </aside>
 
-      {/* Dynamic Cart (Fixed Bottom) */}
-      <DynamicCart />
+      {/* Voice Transcript/Chat (Fixed Bottom) - NEW POSITION */}
+      <div className="fixed bottom-0 left-0 right-[400px] z-30">
+        <VoiceTranscript />
+      </div>
 
       {/* Customization Modal */}
       <CustomizationModal />
