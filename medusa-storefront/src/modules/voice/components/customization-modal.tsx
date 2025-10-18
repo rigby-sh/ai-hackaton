@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { useVoiceStore } from "@lib/store/voice-store"
 import { HttpTypes } from "@medusajs/types"
+import { motion } from "framer-motion"
 import { VariantSelector } from "./variant-selector"
 import { ModifierGroup } from "./modifier-group"
 import { ModifierProgress } from "./modifier-progress"
@@ -370,27 +371,35 @@ export function CustomizationModal() {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-md flex items-center justify-center z-50 p-4">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.95 }}
+        className="bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col"
+      >
         {/* Header */}
-        <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-green-50 to-blue-50">
+        <div className="p-6 border-b-2 border-gold-500 bg-gradient-to-r from-slate-900 to-slate-800">
           <div className="flex items-start justify-between mb-4">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900">
+              <h2 className="text-3xl font-bold text-white">
                 Customize Your Order
               </h2>
-              <p className="text-gray-600 mt-1">{product.title}</p>
+              <p className="text-slate-300 mt-2 text-lg">{product.title}</p>
               {selectedVariant && (
-                <p className="text-sm text-green-600 font-medium mt-1">
-                  {selectedVariant.title} Selected
-                </p>
+                <div className="mt-2 inline-flex items-center gap-2 px-3 py-1 bg-gold-500/20 rounded-full">
+                  <div className="w-2 h-2 bg-gold-400 rounded-full" />
+                  <span className="text-sm text-gold-300 font-medium">
+                    {selectedVariant.title}
+                  </span>
+                </div>
               )}
             </div>
             <button
               onClick={closeCustomization}
-              className="text-gray-400 hover:text-gray-600 transition-colors"
+              className="text-slate-400 hover:text-white transition-colors"
             >
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
@@ -398,10 +407,24 @@ export function CustomizationModal() {
 
           {/* Progress */}
           {selectedVariant && mainModifierGroups.length > 0 && (
-            <ModifierProgress
-              current={currentMainStepIndex + 1}
-              total={mainModifierGroups.length}
-            />
+            <div className="mt-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm text-slate-400">
+                  Step {currentMainStepIndex + 1} of {mainModifierGroups.length}
+                </span>
+                <span className="text-sm text-gold-400 font-medium">
+                  {Math.round(((currentMainStepIndex + 1) / mainModifierGroups.length) * 100)}%
+                </span>
+              </div>
+              <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${((currentMainStepIndex + 1) / mainModifierGroups.length) * 100}%` }}
+                  transition={{ duration: 0.3 }}
+                  className="h-full bg-gradient-to-r from-gold-500 to-gold-400"
+                />
+              </div>
+            </div>
           )}
         </div>
 
@@ -409,19 +432,31 @@ export function CustomizationModal() {
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Step Title (for main modifier groups) */}
           {selectedVariant && currentMainGroup && (
-            <div className="mb-4">
-              <h3 className="text-xl font-bold text-gray-900">
-                {currentMainGroup.title}
-              </h3>
-              <p className="text-sm text-gray-500 mt-1">
-                Step {currentMainStepIndex + 1} of {mainModifierGroups.length}
-                {!currentMainGroup.is_required && " (Optional)"}
-              </p>
-            </div>
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-6"
+            >
+              <div className="flex items-center gap-3 mb-2">
+                <h3 className="text-2xl font-bold text-slate-900">
+                  {currentMainGroup.title}
+                </h3>
+                {!currentMainGroup.is_required && (
+                  <span className="px-3 py-1 bg-slate-100 text-slate-600 text-xs font-medium rounded-full">
+                    Optional
+                  </span>
+                )}
+              </div>
+              {currentMainGroup.is_required && (
+                <p className="text-sm text-slate-500">
+                  Please select an option to continue
+                </p>
+              )}
+            </motion.div>
           )}
 
           {/* Step 1: Variant Selection */}
-          {!selectedVariant && product.variants && (
+          {!selectedVariant && (
             <VariantSelector
               product={product}
               selectedVariantId={selectedVariant?.id}
@@ -437,86 +472,96 @@ export function CustomizationModal() {
           {/* Loading state */}
           {isLoadingModifiers && (
             <div className="flex items-center justify-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
-              <span className="ml-3 text-gray-500">Loading options...</span>
+              <div className="animate-spin rounded-full h-10 w-10 border-b-3 border-gold-500"></div>
+              <span className="ml-4 text-slate-600 font-medium">Loading options...</span>
             </div>
           )}
 
           {/* No modifiers */}
           {selectedVariant && !isLoadingModifiers && !currentMainGroup && (
-            <div className="text-center py-12 text-gray-500">
-              No customization options available for this item.
+            <div className="text-center py-12">
+              <p className="text-slate-500 text-lg">No customization options available for this item.</p>
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="p-6 border-t border-gray-200 bg-gray-50">
+        <div className="p-6 border-t-2 border-slate-200 bg-slate-50">
           <div className="flex gap-3">
             {/* Back Button */}
             {currentMainStepIndex > 0 && (
-              <button
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={handleBackButton}
-                className="px-6 py-3 border-2 border-blue-300 text-blue-700 rounded-lg font-semibold hover:bg-blue-50 transition-colors"
+                className="px-6 py-3 border-2 border-slate-300 text-slate-700 rounded-xl font-semibold hover:bg-slate-100 transition-colors"
               >
                 ← Back
-              </button>
+              </motion.button>
             )}
 
             {/* Cancel Button */}
-            <button
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               onClick={closeCustomization}
-              className="px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
+              className="px-6 py-3 border-2 border-slate-300 text-slate-700 rounded-xl font-semibold hover:bg-slate-100 transition-colors"
             >
               Cancel
-            </button>
+            </motion.button>
 
             {/* Skip Button (only for optional groups) */}
             {currentMainGroup && !currentMainGroup.is_required && currentMainStepIndex < mainModifierGroups.length - 1 && (
-              <button
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={handleSkipMainStep}
-                className="px-6 py-3 border-2 border-gray-400 text-gray-700 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
+                className="px-6 py-3 border-2 border-slate-400 text-slate-700 rounded-xl font-semibold hover:bg-slate-200 transition-colors"
               >
                 Skip →
-              </button>
+              </motion.button>
             )}
 
             {/* Next Button (if not at last main step) */}
             {currentMainStepIndex < mainModifierGroups.length - 1 && (
-              <button
+              <motion.button
+                whileHover={canProceed() ? { scale: 1.02 } : {}}
+                whileTap={canProceed() ? { scale: 0.98 } : {}}
                 onClick={handleNextMainStep}
                 disabled={!canProceed()}
                 className={`
-                  flex-1 px-6 py-3 rounded-lg font-semibold transition-colors
+                  flex-1 px-6 py-4 rounded-xl font-bold transition-all text-lg
                   ${canProceed()
-                    ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    ? 'bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-white shadow-lg'
+                    : 'bg-slate-300 text-slate-500 cursor-not-allowed'
                   }
                 `}
               >
                 Next →
-              </button>
+              </motion.button>
             )}
 
             {/* Add to Cart Button (last step) */}
             {currentMainStepIndex === mainModifierGroups.length - 1 && (
-              <button
+              <motion.button
+                whileHover={canProceed() ? { scale: 1.02 } : {}}
+                whileTap={canProceed() ? { scale: 0.98 } : {}}
                 onClick={handleAddToCart}
                 disabled={!canProceed()}
                 className={`
-                  flex-1 px-6 py-3 rounded-lg font-semibold transition-colors
+                  flex-1 px-6 py-4 rounded-xl font-bold transition-all text-lg
                   ${canProceed()
-                    ? 'bg-green-600 hover:bg-green-700 text-white'
-                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    ? 'bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-white shadow-lg shadow-gold-500/50'
+                    : 'bg-slate-300 text-slate-500 cursor-not-allowed'
                   }
                 `}
               >
                 {getButtonText()}
-              </button>
+              </motion.button>
             )}
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   )
 }

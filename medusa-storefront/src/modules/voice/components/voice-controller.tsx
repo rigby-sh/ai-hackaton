@@ -2,7 +2,7 @@
 
 import { useVoiceSession } from "@lib/hooks/useVoiceSession"
 import { useVoiceStore } from "@lib/store/voice-store"
-import { useEffect } from "react"
+import { motion, AnimatePresence } from "framer-motion"
 
 interface VoiceControllerProps {
   wsUrl?: string
@@ -34,83 +34,134 @@ export function VoiceController({
     stopListening()
   }
 
+  const isActive = isRecording || status === "processing" || status === "speaking"
+
   return (
-    <div className="fixed bottom-20 right-4 z-50">
-      <div className="bg-white rounded-lg shadow-lg p-4 min-w-[300px]">
-        {/* Status Display */}
-        <div className="mb-4">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-gray-700">
-              Voice Assistant
+    <div className="fixed bottom-32 left-[62.5%] -translate-x-1/2 z-50 flex flex-col items-center">
+      {/* Status Label */}
+      <AnimatePresence>
+        {isActive && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
+            className="mb-8 px-6 py-2 bg-white rounded-full shadow-lg"
+          >
+            <span className="text-sm font-semibold text-slate-900">
+              {status === "listening" && "Listening..."}
+              {status === "processing" && "Processing..."}
+              {status === "speaking" && "Speaking..."}
             </span>
-            <StatusIndicator status={status} />
-          </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-          {error && (
-            <div className="text-xs text-red-600 bg-red-50 p-2 rounded">
-              {error}
-            </div>
-          )}
-        </div>
-
-        {/* Controls */}
-        <div className="flex gap-2">
-          {!isRecording ? (
-            <button
-              onClick={handleStart}
-              disabled={status === "processing" || status === "speaking"}
-              className="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+      {/* Main Orb Button */}
+      <motion.button
+        onClick={isRecording ? handleStop : handleStart}
+        disabled={status === "connecting"}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        className="relative group"
+      >
+        {/* Outer Ring - Animated when active */}
+        <AnimatePresence>
+          {isActive && (
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              className="absolute inset-0 -m-4"
             >
-              {status === "connecting" ? "Connecting..." : "Start Voice Order"}
-            </button>
-          ) : (
-            <button
-              onClick={handleStop}
-              className="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
-            >
-              Stop Listening
-            </button>
+              <div className="w-full h-full rounded-full border-4 border-gold-500 animate-pulse-ring" />
+            </motion.div>
           )}
-        </div>
+        </AnimatePresence>
 
-        {/* Connection Status */}
-        <div className="mt-2 text-xs text-gray-500 text-center">
-          {isConnected ? "🟢 Connected" : "🔴 Disconnected"}
-        </div>
-      </div>
-    </div>
-  )
-}
+        {/* Main Button */}
+        <motion.div
+          animate={isActive ? { boxShadow: "0 0 40px rgba(212, 175, 55, 0.8)" } : {}}
+          className={`
+            w-32 h-32 rounded-full flex items-center justify-center
+            transition-all duration-300
+            ${isActive 
+              ? 'bg-gradient-to-br from-gold-400 to-gold-600' 
+              : 'bg-gradient-to-br from-gold-500 to-gold-700 hover:from-gold-400 hover:to-gold-600'
+            }
+            ${status === "connecting" ? 'opacity-50 cursor-not-allowed' : ''}
+            shadow-2xl
+          `}
+        >
+          {/* Icon */}
+          <svg 
+            className="w-16 h-16 text-white" 
+            fill="none" 
+            viewBox="0 0 24 24" 
+            stroke="currentColor"
+          >
+            {isRecording ? (
+              <motion.path
+                initial={{ pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z M9 10h6v4H9v-4z"
+              />
+            ) : (
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
+              />
+            )}
+          </svg>
+        </motion.div>
 
-function StatusIndicator({ status }: { status: string }) {
-  const statusColors = {
-    idle: "bg-gray-400",
-    connecting: "bg-yellow-400",
-    listening: "bg-green-500 animate-pulse",
-    processing: "bg-blue-500 animate-pulse",
-    speaking: "bg-purple-500 animate-pulse",
-    error: "bg-red-500",
-  }
+        {/* Pulse Effect for Active State */}
+        {isActive && (
+          <motion.div
+            initial={{ scale: 1, opacity: 0.5 }}
+            animate={{ scale: 1.5, opacity: 0 }}
+            transition={{ duration: 1.5, repeat: Infinity }}
+            className="absolute inset-0 rounded-full bg-gold-500"
+          />
+        )}
+      </motion.button>
 
-  const statusLabels = {
-    idle: "Idle",
-    connecting: "Connecting",
-    listening: "Listening",
-    processing: "Processing",
-    speaking: "Speaking",
-    error: "Error",
-  }
+      {/* Helper Text */}
+      <AnimatePresence>
+        {!isActive && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="mt-6 text-center"
+          >
+            <p className="text-white text-lg font-medium">
+              {status === "connecting" ? "Connecting..." : "Tap to Order"}
+            </p>
+            <p className="text-slate-400 text-sm mt-1">
+              Voice ordering made easy
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-  return (
-    <div className="flex items-center gap-2">
-      <div
-        className={`w-2 h-2 rounded-full ${
-          statusColors[status as keyof typeof statusColors] || "bg-gray-400"
-        }`}
-      />
-      <span className="text-xs font-medium text-gray-600">
-        {statusLabels[status as keyof typeof statusLabels] || status}
-      </span>
+      {/* Error Display */}
+      <AnimatePresence>
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
+            className="mt-4 px-4 py-2 bg-red-500 text-white text-sm rounded-lg shadow-lg"
+          >
+            {error}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

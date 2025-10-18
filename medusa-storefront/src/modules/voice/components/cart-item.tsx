@@ -24,12 +24,12 @@ export function CartItem({ item, currencyCode }: CartItemProps) {
         {customizations.map((customization, index) => (
           <div key={`${customization.modifier_variant_id}-${index}`}>
             <div className="flex items-center justify-between text-xs">
-              <span className="text-gray-600">
+              <span className="text-slate-300">
                 {level > 0 && '└ '}
                 {customization.modifier_variant_title}
               </span>
               {customization.price > 0 && (
-                <span className="text-gray-500">
+                <span className="text-slate-400">
                   +{formatPrice(customization.price)}
                 </span>
               )}
@@ -43,10 +43,10 @@ export function CartItem({ item, currencyCode }: CartItemProps) {
   }
 
   return (
-    <div className="flex gap-3 p-3 bg-white rounded-lg border border-gray-200">
+    <div className="flex gap-3 p-3 bg-slate-700/50 rounded-lg border border-slate-600 hover:bg-slate-700/70 transition-colors">
       {/* Thumbnail */}
       {item.thumbnail && (
-        <div className="relative w-16 h-16 flex-shrink-0 rounded overflow-hidden">
+        <div className="relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden">
           <Image
             src={item.thumbnail}
             alt={item.title}
@@ -60,21 +60,21 @@ export function CartItem({ item, currencyCode }: CartItemProps) {
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">
-            <h4 className="font-medium text-gray-900 text-sm truncate">
+            <h4 className="font-medium text-white text-sm truncate">
               {item.title}
             </h4>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-slate-400">
               {item.variant_title} × {item.quantity}
             </p>
           </div>
-          <span className="font-semibold text-gray-900 text-sm whitespace-nowrap">
+          <span className="font-bold text-gold-400 text-sm whitespace-nowrap">
             {formatPrice(item.total)}
           </span>
         </div>
 
         {/* Customizations */}
         {item.customizations && item.customizations.length > 0 && (
-          <div className="mt-2 pt-2 border-t border-gray-100">
+          <div className="mt-2 pt-2 border-t border-slate-600">
             {renderCustomizations(item.customizations)}
           </div>
         )}
