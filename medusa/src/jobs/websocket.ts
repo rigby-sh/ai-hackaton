@@ -1,6 +1,14 @@
 import { MedusaContainer } from "@medusajs/framework/types";
 import { WebSocketServer, WebSocket } from "ws";
 import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
+import { mastra } from "../mastra";
+import { createCartImpl } from "../mastra/tools/cart-tools";
+
+const agent = mastra.getAgent("salesAgent");
+
+if (!agent) {
+    console.error("❌ Sales agent not found");
+}
 
 const elevenlabs = new ElevenLabsClient({
     apiKey: process.env.ELEVENLABS_API_KEY, // Very secure
@@ -85,42 +93,44 @@ async function transcribeAudio(audioData: number[], logger?: any) {
     }
 }
 
-async function handleWebSocketMessage(data, ws: WebSocket, logger: any) {
+async function handleWebSocketMessage(
+    data,
+    ws: WebSocket,
+    logger: any,
+    cartId: string
+) {
     if (data.action === WebSocketAction.PLAY && data.text) {
         logger.info(`[WEBSOCKET JOB] Playing message: ${data.text}`);
         await streamAudioToWebSocket(data.text, ws, logger);
     } else if (data.type === "audio_chunk" && data.data) {
-        logger.info(
-            `[WEBSOCKET JOB] Received audio chunk with ${data.data.length} bytes`
-        );
-
         console.time("transcribe audio");
         const transcription = await transcribeAudio(data.data, logger);
         console.timeEnd("transcribe audio");
 
-        if (transcription) {
-            logger.info(`[WEBSOCKET JOB] Transcription: ${transcription}`);
-            ws.send(
-                JSON.stringify({
-                    type: "transcription",
-                    text: transcription,
-                    sessionId: data.sessionId,
-                })
-            );
-        } else {
-            ws.send(
-                JSON.stringify({
-                    type: "error",
-                    error: "Failed to transcribe audio",
-                })
-            );
-        }
+        logger.info(`[WEBSOCKET JOB] Transcription: ${transcription}`);
+
+        console.time("generate response");
+        const response = await agent.generate([
+            {
+                role: "user",
+                content: `Cart ID: ${cartId}. Customer says: "${transcription}"`,
+            },
+        ]);
+        console.timeEnd("generate response");
+        logger.info(`[WEBSOCKET JOB] Response: ${response.text}`);
+
+        console.time("stream audio");
+        await streamAudioToWebSocket(response.text, ws, logger);
+        console.timeEnd("stream audio");
     }
 
     // TODO: Add other actions here
 }
 
 export default async function websocketJob(container: MedusaContainer) {
+    const { cart } = await createCartImpl();
+    const cartId = cart.id;
+
     const logger = container.resolve("logger");
 
     const port = parseInt(process.env.WEBSOCKET_PORT || "8080", 10);
@@ -140,7 +150,7 @@ export default async function websocketJob(container: MedusaContainer) {
             try {
                 const data = JSON.parse(message.toString());
 
-                await handleWebSocketMessage(data, ws, logger);
+                await handleWebSocketMessage(data, ws, logger, cartId);
             } catch (error) {
                 logger.error(
                     `[WEBSOCKET JOB] Failed to parse message as JSON: ${error.message}`
