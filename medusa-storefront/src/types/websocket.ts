@@ -30,10 +30,12 @@ export interface ModifierSelectedMessage {
 export type ServerMessage =
   | AudioResponseMessage
   | TranscriptMessage
+  | TranscriptionMessage
   | CartUpdateMessage
   | CustomizationRequestMessage
   | ProductHighlightMessage
   | SessionStatusMessage
+  | AgentResponseMessage
   | ErrorMessage
 
 export interface AudioResponseMessage {
@@ -47,6 +49,12 @@ export interface TranscriptMessage {
   userText: string
   assistantText: string
   timestamp: number
+  sessionId: string
+}
+
+export interface TranscriptionMessage {
+  type: "transcription"
+  text: string
   sessionId: string
 }
 
@@ -71,6 +79,20 @@ export interface ProductHighlightMessage {
 export interface SessionStatusMessage {
   type: "session_status"
   status: VoiceStatus
+  sessionId: string
+}
+
+export interface AgentResponseMessage {
+  type: "agent_response"
+  data: {
+    text: string
+    uiActions?: {
+      updateCart?: {
+        cartId: string
+      }
+      [key: string]: any
+    }
+  }
   sessionId: string
 }
 

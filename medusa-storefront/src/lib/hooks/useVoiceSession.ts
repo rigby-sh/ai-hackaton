@@ -71,6 +71,31 @@ export function useVoiceSession({
       }
     })
 
+    // Handle agent response with UI actions
+    wsClient.current.on("agent_response", (msg) => {
+      if (msg.type === "agent_response") {
+        console.log("[Voice Session] Agent response:", msg.data)
+
+        // Handle UI actions
+        if (msg.data.uiActions?.updateCart) {
+          console.log(
+            "[Voice Session] Cart update requested:",
+            msg.data.uiActions.updateCart
+          )
+          // The cart will be updated by the backend, we just log it here
+          // You can add additional UI feedback here if needed
+        }
+
+        // Add the agent's text response to transcript
+        // Note: The user text was already added via transcription
+        addMessage({
+          userText: "", // User text is shown separately via transcription
+          assistantText: msg.data.text,
+          timestamp: Date.now(),
+        })
+      }
+    })
+
     wsClient.current.on("transcript", (msg) => {
       if (msg.type === "transcript") {
         addMessage({

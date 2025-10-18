@@ -99,13 +99,12 @@ async function handleWebSocketMessage(
     logger: any,
     cartId: string
 ) {
-    if (data.action === WebSocketAction.PLAY && data.text) {
-        logger.info(`[WEBSOCKET JOB] Playing message: ${data.text}`);
-        await streamAudioToWebSocket(data.text, ws, logger);
-    } else if (data.type === "audio_chunk" && data.data) {
+    if (data.type === "audio_chunk" && data.data) {
         console.time("transcribe audio");
         const transcription = await transcribeAudio(data.data, logger);
         console.timeEnd("transcribe audio");
+
+        ws.send(JSON.stringify({ transcription }));
 
         logger.info(`[WEBSOCKET JOB] Transcription: ${transcription}`);
 
@@ -113,24 +112,59 @@ async function handleWebSocketMessage(
         const response = await agent.generate([
             {
                 role: "user",
-                content: `Cart ID: ${cartId}. Customer says: "${transcription}"`,
+                content: `Cart ID: ${cartId}. Customer says: "${transcription}". Return response as JSON with: "text" (your response to speak) and "uiActions" (optional UI updates like updateCart).`,
             },
         ]);
         console.timeEnd("generate response");
-        logger.info(`[WEBSOCKET JOB] Response: ${response.text}`);
 
-        console.time("stream audio");
-        await streamAudioToWebSocket(response.text, ws, logger);
-        console.timeEnd("stream audio");
+        logger.info(`[WEBSOCKET JOB] Raw Response: ${response.text}`);
+
+        try {
+            // Parse the agent response as JSON
+            const cleanedResponse = response.text
+                .replace(/```json\n?/g, "")
+                .replace(/```\n?/g, "")
+                .trim();
+
+            const agentResponse = JSON.parse(cleanedResponse);
+
+            logger.info(
+                `[WEBSOCKET JOB] Parsed Response: ${JSON.stringify(
+                    agentResponse
+                )}`
+            );
+
+            // Send JSON response to frontend
+            ws.send(
+                JSON.stringify({
+                    type: "agent_response",
+                    data: agentResponse,
+                    sessionId: data.sessionId,
+                })
+            );
+
+            // Stream audio from the text field
+            if (agentResponse.text) {
+                console.time("stream audio");
+                await streamAudioToWebSocket(agentResponse.text, ws, logger);
+                console.timeEnd("stream audio");
+            }
+        } catch (error) {
+            logger.error(
+                `[WEBSOCKET JOB] Failed to parse agent response: ${error.message}`
+            );
+
+            // Fallback: treat entire response as text
+            console.time("stream audio");
+            await streamAudioToWebSocket(response.text, ws, logger);
+            console.timeEnd("stream audio");
+        }
     }
 
     // TODO: Add other actions here
 }
 
 export default async function websocketJob(container: MedusaContainer) {
-    const { cart } = await createCartImpl();
-    const cartId = cart.id;
-
     const logger = container.resolve("logger");
 
     const port = parseInt(process.env.WEBSOCKET_PORT || "8080", 10);
@@ -141,8 +175,17 @@ export default async function websocketJob(container: MedusaContainer) {
         logger.info(`[WEBSOCKET JOB] WebSocket server started on port ${port}`);
     });
 
-    wss.on("connection", (ws) => {
+    wss.on("connection", async (ws) => {
         logger.info("[WEBSOCKET JOB] New client connected");
+
+        const { cart } = await createCartImpl();
+        const cartId = cart.id;
+
+        ws.send(
+            JSON.stringify({
+                cartId: cartId,
+            })
+        );
 
         ws.on("message", async (message) => {
             logger.info(`[WEBSOCKET JOB] Received`);
