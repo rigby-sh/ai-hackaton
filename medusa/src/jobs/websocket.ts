@@ -1,6 +1,61 @@
 import { MedusaContainer } from "@medusajs/framework/types";
-import { createProductCategoriesWorkflow } from "@medusajs/medusa/core-flows";
-import { WebSocketServer } from "ws";
+import { WebSocketServer, WebSocket } from "ws";
+import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
+
+const elevenlabs = new ElevenLabsClient({
+    apiKey: process.env.ELEVENLABS_API_KEY, // Very secure
+});
+
+export enum WebSocketAction {
+    PLAY = "play",
+}
+
+async function streamAudioToWebSocket(
+    text: string,
+    ws: WebSocket,
+    logger?: any
+): Promise<void> {
+    try {
+        const audio = await elevenlabs.textToSpeech.convert(
+            "JBFqnCBsd6RMkjVDRZzb", // voice_id
+            {
+                text: text,
+                modelId: "eleven_multilingual_v2",
+                outputFormat: "mp3_44100_128",
+            }
+        );
+
+        // Collect audio chunks from the stream
+        const chunks: Buffer[] = [];
+        for await (const chunk of audio) {
+            chunks.push(Buffer.from(chunk));
+        }
+        const audioBuffer = Buffer.concat(chunks);
+
+        if (logger) {
+            logger.info(
+                `[WEBSOCKET] Sending audio buffer of ${audioBuffer.length} bytes`
+            );
+        }
+        ws.send(audioBuffer);
+    } catch (error) {
+        if (logger) {
+            logger.error(
+                `[WEBSOCKET] Error generating audio: ${error.message}`
+            );
+        }
+        ws.send(JSON.stringify({ error: "Failed to generate audio" }));
+    }
+}
+
+async function handleWebSocketMessage(data, ws: WebSocket, logger: any) {
+    if (data.action === WebSocketAction.PLAY && data.text) {
+        logger.info(`[WEBSOCKET JOB] Playing message: ${data.text}`);
+        await streamAudioToWebSocket(data.text, ws, logger);
+    }
+
+    // TODO: Add other actions here
+}
 
 export default async function websocketJob(container: MedusaContainer) {
     const logger = container.resolve("logger");
@@ -19,21 +74,16 @@ export default async function websocketJob(container: MedusaContainer) {
         ws.on("message", async (message) => {
             logger.info(`[WEBSOCKET JOB] Received: ${message}`);
 
-            // const { result } = await createProductCategoriesWorkflow(
-            //     container
-            // ).run({
-            //     input: {
-            //         product_categories: [
-            //             {
-            //                 name: "Test Category",
-            //             },
-            //         ],
-            //     },
-            // });
+            try {
+                const data = JSON.parse(message.toString());
 
-            // logger.info(
-            //     `[WEBSOCKET JOB] Response: ${result[0].name} - ${result[0].id}`
-            // );
+                await handleWebSocketMessage(data, ws, logger);
+            } catch (error) {
+                logger.error(
+                    `[WEBSOCKET JOB] Failed to parse message as JSON: ${error.message}`
+                );
+                ws.send(JSON.stringify({ error: "Invalid JSON format" }));
+            }
         });
 
         ws.on("close", () => {
