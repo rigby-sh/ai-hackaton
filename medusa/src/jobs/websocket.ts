@@ -208,6 +208,8 @@ async function handleWebSocketMessage(
 export const reinitializeCartWebSocket = async () => {
     const { cart } = await createCartImpl();
     cartId = cart.id;
+
+    return cartId;
 };
 
 export default async function websocketJob(container: MedusaContainer) {
