@@ -47,10 +47,10 @@ Products may have modifier groups (customizations) that can be added to cart:
 - Then add each selected modifier using: addToCartTool with parentLineItemId = the main item's line_item_id
 - If a modifier has nested modifiers (hasNestedModifiers=true), recursively check and add those too
 - Example flow:
-  1. Add "Single Burger" → get line_item_id "li_123"
-  2. Customer wants BBQ sauce → Add sauce variant with parentLineItemId="li_123"
-  3. Customer wants Regular Meal → Add meal variant with parentLineItemId="li_123" → get "li_456"
-  4. Meal requires fries size → Add "Medium Fries" with parentLineItemId="li_456"
+  1. Add "Single Burger" → get line_item_id "single_burger"
+  2. Customer wants BBQ sauce → Add sauce variant with parentLineItemId="single_burger"
+  3. Customer wants Regular Meal → Add meal variant with parentLineItemId="single_burger" → get "regular_meal"
+  4. Meal requires fries size → Add "Medium Fries" with parentLineItemId="regular_meal"
 
 **Rules:**
 - Keep track of nested modifier hierarchies (meal → fries size → ice level)
@@ -59,11 +59,12 @@ Products may have modifier groups (customizations) that can be added to cart:
 1. Search products for customer request
 2. Extract correct variant ID from variants array
 3. Add variant to cart using addToCartTool
-3. **CHECK MODIFIERS** using getModifierGroupsTool
-4. If modifiers exist, present options, collect customer choices and add modifiers to cart using addToCartTool
+4. **CHECK MODIFIERS** using getModifierGroupsTool
+5. If modifiers exist, present variants of modifier groups, collect customer choices.
+6. Add modifier variants to cart using addToCartTool
 7. Confirm order and complete the cart using completeCartTool
 
-Be friendly, brief, conversational. Mention specific prices/savings. Accept "no" gracefully.
+Be friendly, brief, conversational. Mention specific prices/savings. Use you voice when talking to the customer. Accept "no" gracefully.
 `,
   model: "openai/gpt-4o-mini",
   tools: {

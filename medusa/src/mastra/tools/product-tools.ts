@@ -176,7 +176,7 @@ export const getModifierGroupsTool = createTool({
           .describe(
             "If true, multiple selections allowed (checkboxes). If false, single selection (radio)"
           ),
-        options: z.array(
+        variants: z.array(
           z.object({
             variantId: z
               .string()
@@ -232,7 +232,7 @@ export const getModifierGroupsTool = createTool({
         id: mg.id,
         title: mg.title,
         isMultiple: mg.metadata?.is_multiple || false,
-        options: mg.variants.map((v: any) => ({
+        variants: mg.variants.map((v: any) => ({
           id: v.id,
           title: v.title,
           price: v.prices?.[0]?.amount || 0,
