@@ -29,7 +29,7 @@ export function VariantSelector({
     const formatted = new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: currencyCode.toUpperCase(),
-    }).format(finalAmount / 100)
+    }).format(finalAmount)
 
     return formatted
   }

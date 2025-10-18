@@ -26,12 +26,16 @@ export class VoiceWebSocketClient {
   connect(): Promise<void> {
     return new Promise((resolve, reject) => {
       try {
-        // Clear cart_id cookie to force backend to create new cart
-        removeClientCookie('_medusa_cart_id')
-        console.log('[WebSocket] Cleared cart_id cookie - backend will create new cart')
-        
-        // Connect without cart_id (fresh session)
+        // Send existing cart_id if available (cart persists across reconnections)
+        const existingCartId = getCartId()
         let wsUrl = `${this.url}?session=${this.sessionId}`
+        if (existingCartId) {
+          wsUrl += `&cart_id=${existingCartId}`
+          console.log('[WebSocket] Reconnecting with existing cart:', existingCartId)
+        } else {
+          console.log('[WebSocket] Connecting without cart_id - backend will create new cart')
+        }
+        
         this.ws = new WebSocket(wsUrl)
         this.ws.binaryType = "arraybuffer" // Handle binary data as ArrayBuffer
         this.isIntentionallyClosed = false
@@ -232,6 +236,35 @@ export class VoiceWebSocketClient {
       modifierId,
       variantId,
     })
+  }
+
+  async reinitializeCart() {
+    console.log('[WebSocket] Reinitializing cart...')
+    
+    // Call backend to get new cart_id
+    const { reinitializeCartForWebsocket } = await import('@lib/data/voice-cart')
+    const newCartId = await reinitializeCartForWebsocket()
+    
+    if (newCartId) {
+      // Clear old cart cookie
+      removeClientCookie('_medusa_cart_id')
+      
+      // Set new cart_id cookie
+      setClientCookie('_medusa_cart_id', newCartId, 7)
+      
+      console.log('[WebSocket] Cart reinitialized with new ID:', newCartId)
+      
+      // Disconnect and reconnect with new cart_id
+      const wasConnected = this.isConnected()
+      if (wasConnected) {
+        this.disconnect()
+        await this.connect()
+      }
+      
+      return newCartId
+    }
+    
+    throw new Error('Failed to reinitialize cart')
   }
 
   disconnect() {

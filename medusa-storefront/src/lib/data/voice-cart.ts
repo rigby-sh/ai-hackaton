@@ -135,3 +135,41 @@ export async function refreshCart(providedCartId?: string): Promise<Cart | null>
   return cart
 }
 
+/**
+ * Reinitialize cart for WebSocket connection
+ * Calls backend endpoint to create a new cart for the websocket session
+ * @returns The new cart ID
+ */
+export async function reinitializeCartForWebsocket(): Promise<string | null> {
+  try {
+    const headers: HeadersInit = {
+      'Content-Type': 'application/json',
+    }
+    
+    if (PUBLISHABLE_KEY) {
+      headers['x-publishable-api-key'] = PUBLISHABLE_KEY
+    }
+
+    const response = await fetch(`${MEDUSA_BACKEND_URL}/store/reinitialize-cart-websocket`, {
+      method: 'POST',
+      headers,
+      credentials: 'include',
+    })
+    
+    if (!response.ok) {
+      const errorText = await response.text()
+      console.error('[Cart API] Reinitialize error response:', errorText)
+      throw new Error(`Failed to reinitialize cart: ${response.status}`)
+    }
+    
+    const data = await response.json()
+    const newCartId = data.cart_id || data.id
+    
+    console.log('[Cart API] New cart ID received:', newCartId)
+    return newCartId
+  } catch (error) {
+    console.error('[Cart API] Failed to reinitialize cart:', error)
+    return null
+  }
+}
+

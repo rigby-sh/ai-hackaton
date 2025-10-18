@@ -37,7 +37,7 @@ interface VoiceState {
   appendToLastMessage: (text: string) => void
   clearTranscript: () => void
   setAllProducts: (products: HttpTypes.StoreProduct[]) => void
-  updateCart: (cart: Cart) => void
+  updateCart: (cart: Cart | null) => void
   openCustomization: (data: CustomizationRequest) => void
   closeCustomization: () => void
   selectModifier: (

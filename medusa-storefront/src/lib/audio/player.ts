@@ -5,6 +5,7 @@ export class AudioPlayer {
   private onEndedCallback: (() => void) | null = null
   private audioQueue: ArrayBuffer[] = []
   private isProcessingQueue = false
+  private onQueueCompleteCallback: (() => void) | null = null
 
   constructor() {
     // Initialize AudioContext lazily to avoid autoplay restrictions
@@ -117,6 +118,10 @@ export class AudioPlayer {
     return this.isPlaying
   }
 
+  hasActiveAudio(): boolean {
+    return this.isPlaying || this.isProcessingQueue || this.audioQueue.length > 0
+  }
+
   private base64ToArrayBuffer(base64: string): ArrayBuffer {
     // Remove data URL prefix if present
     const base64String = base64.replace(/^data:audio\/[a-z]+;base64,/, "")
@@ -177,6 +182,15 @@ export class AudioPlayer {
 
     this.isProcessingQueue = false
     console.log("[AudioPlayer] Queue processing complete")
+    
+    // Notify that all audio has finished
+    if (this.onQueueCompleteCallback) {
+      this.onQueueCompleteCallback()
+    }
+  }
+
+  setOnQueueComplete(callback: (() => void) | null): void {
+    this.onQueueCompleteCallback = callback
   }
 
   // Clear the audio queue
@@ -185,6 +199,11 @@ export class AudioPlayer {
     this.stop()
     this.isProcessingQueue = false
     console.log("[AudioPlayer] Queue cleared")
+    
+    // Notify that audio was cleared (so status can be updated)
+    if (this.onQueueCompleteCallback) {
+      this.onQueueCompleteCallback()
+    }
   }
 
   dispose() {

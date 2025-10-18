@@ -33,7 +33,7 @@ export function ProductTile({ product }: ProductTileProps) {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: currencyCode.toUpperCase(),
-    }).format(finalAmount / 100)
+    }).format(finalAmount)
   }
 
   return (

@@ -49,7 +49,7 @@ export function useVoiceSession({
         try {
           setStatus("speaking")
           await audioPlayer.current?.play(msg.audio)
-          setStatus("listening")
+          setStatus("idle")
         } catch (error) {
           console.error("Failed to play audio:", error)
           setError("Failed to play audio response")
@@ -123,10 +123,10 @@ export function useVoiceSession({
       }
     })
 
-    // Handle audio stream end
+    // Handle audio stream end (backend finished sending, but playback may continue)
     wsClient.current.on("audio_stream_end", () => {
-      console.log("[Voice Session] Audio stream complete")
-      setStatus("listening")
+      console.log("[Voice Session] Audio stream complete (backend finished sending)")
+      // Don't set status to idle here - audio player will notify when queue is done
     })
 
     wsClient.current.on("transcript", (msg) => {
@@ -192,11 +192,17 @@ export function useVoiceSession({
     audioRecorder.current = new AudioRecorder()
     audioPlayer.current = new AudioPlayer()
 
+    // Set callback for when all audio finishes playing
+    audioPlayer.current.setOnQueueComplete(() => {
+      console.log('[Voice Session] All audio playback complete')
+      setStatus('idle')
+    })
+
     return () => {
       audioRecorder.current?.stop()
       audioPlayer.current?.dispose()
     }
-  }, [])
+  }, [setStatus])
 
   const connect = useCallback(async () => {
     try {
@@ -279,6 +285,31 @@ export function useVoiceSession({
     []
   )
 
+  const reinitializeCart = useCallback(async () => {
+    try {
+      const newCartId = await wsClient.current?.reinitializeCart()
+      updateCart(null) // Clear local cart state
+      
+      // Fetch new cart data
+      const cart = await refreshCart(newCartId)
+      if (cart) {
+        updateCart(cart)
+      }
+      
+      return newCartId
+    } catch (error) {
+      console.error('Failed to reinitialize cart:', error)
+      setError('Failed to create new cart')
+      throw error
+    }
+  }, [updateCart, setError])
+
+  const skipAudio = useCallback(() => {
+    console.log('[Voice Session] Skipping audio playback')
+    audioPlayer.current?.clearQueue()
+    setStatus('idle')
+  }, [setStatus])
+
   return {
     connect,
     disconnect,
@@ -286,7 +317,10 @@ export function useVoiceSession({
     stopListening,
     sendTextCommand,
     sendModifierSelection,
+    reinitializeCart,
+    skipAudio,
     isRecording: audioRecorder.current?.isRecording() ?? false,
     isPlaying: audioPlayer.current?.getIsPlaying() ?? false,
+    isConnected: wsClient.current?.isConnected() ?? false,
   }
 }

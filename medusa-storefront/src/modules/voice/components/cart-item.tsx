@@ -13,7 +13,7 @@ export function CartItem({ item, currencyCode }: CartItemProps) {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: currencyCode.toUpperCase(),
-    }).format(amount / 100)
+    }).format(amount)
   }
 
   const renderCustomizations = (customizations: Customization[], level = 0) => {

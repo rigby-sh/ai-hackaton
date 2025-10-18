@@ -21,7 +21,7 @@ export function ModifierOption({
     const formatted = new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: currencyCode.toUpperCase(),
-    }).format(amount / 100)
+    }).format(amount)
 
     return formatted
   }
